@@ -58,6 +58,7 @@ namespace basecross {
 		{
 			if (m_canClear == true)
 			{
+				SoundManager::Instance().StopBGM();
 				PostEvent(0.0f, GetThis<Player>(), scene, L"ToClearStage");
 				m_canClear = false;
 			}
@@ -65,6 +66,7 @@ namespace basecross {
 
 		if (Other->FindTag(L"Enemy"))
 		{
+			SoundManager::Instance().StopBGM();
 			PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameOverStage");
 		}
 	}

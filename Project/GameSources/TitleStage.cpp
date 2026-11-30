@@ -31,6 +31,7 @@ namespace basecross {
 	void TitleStage::OnCreate() {
 		try {
 			auto& app = App::GetApp();
+			SoundManager::Instance().PlayBGM(L"BGM_TitleStage");
 			CreateViewLight();
 			CreateTitleSprite();
 
@@ -49,7 +50,8 @@ namespace basecross {
 
 		if (pad.wPressedButtons & XINPUT_GAMEPAD_A || App::GetApp()->GetInputDevice().GetKeyState().m_bPressedKeyTbl[VK_SPACE])
 		{
-			PostEvent(0.0f, GetThis<TitleStage>(), scene, L"ToGameStage");
+			SoundManager::Instance().PlaySE(L"SE_GameStart",false);
+			PostEvent(1.0f, GetThis<TitleStage>(), scene, L"ToGameStage");
 		}
 
 	}

@@ -78,6 +78,8 @@ namespace basecross {
 			m_jphManger.Initialize();
 
 			// ビューとライトの作成
+			SoundManager::Instance().StopBGM();
+			SoundManager::Instance().PlayBGM(L"BGM_GameStage");
 			CreateViewLight();
 			AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(300.0f, 150.0f), Vec2(500.0f, -300.0f));
 			AddGameObject<AnimUI>(L"MissionListFraem", true, Vec2(150.0f, 40.0f), Vec2(-460.0f, 300.0f));
