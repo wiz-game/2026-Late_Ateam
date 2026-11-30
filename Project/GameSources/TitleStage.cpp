@@ -56,6 +56,11 @@ namespace basecross {
 	void TitleStage::CreateTitleSprite() {
 		AddGameObject<StaticUI>(L"TitleBuak", true, Vec2(1300.0f, 800.0f), Vec2(0.0f, 0.0f));
 		AddGameObject<StaticUI>(L"TitleLogo", true, Vec2(550.0f, 350.0f), Vec2(350.0f, 100.0f));
+		
+		auto menu = AddGameObject<MenuSelector>();
+		menu->AddButton(L"ExitUI", L"ToTitleStage");
+		menu->AddButton(L"StartUI", L"ToGameStage");
+
 		//auto Score = Player::DrawStrings();
 	}
 
