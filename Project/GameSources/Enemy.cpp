@@ -54,7 +54,7 @@ namespace basecross {
 		m_innerCos = cosf(XMConvertToRadians(inner));
 		m_outerCos = cosf(XMConvertToRadians(outer));
 
-		GetStage()->AddGameObject<EnemySight>(GetThis<Enemy>(), m_EyeAngle, m_AlertEyeAngle);
+		//GetStage()->AddGameObject<EnemySight>(GetThis<Enemy>(), m_EyeAngle, m_AlertEyeAngle);
 	}
 
 	void Enemy::OnUpdate()
@@ -94,14 +94,46 @@ namespace basecross {
 			m_EyeRenge = 20.0f;
 		}
 
+
+		//視界判定を先に取得
+		bool inInnerSight = IsPlayerInSight(playerPos);	//両眼視界
+		bool inOuterSight = AlertEye(playerPos);		//単眼視界
+
+		//距離による発見速度の補正（近いほど早く気づく：0.5倍～1.5倍）
+		float dist = (playerPos - m_pos).length();
+		float distRate = std::clamp(1.5f - (dist / m_EyeRenge), 0.5f, 1.5f);
+
+		//警戒ゲージの増減(ChaseとCatch以外の時)
+		if (m_state != EnemyState::Chase && m_state != EnemyState::Catch)
+		{
+			if (inInnerSight)
+			{
+				//両眼視界：じわじわゲージ上昇
+				m_alertGauge += m_innerChargeSpeed * distRate * delta;
+			}
+			else if (inOuterSight)
+			{
+				//単眼視界：ゆっくりゲージ上昇
+				m_alertGauge += m_outerChergeSpeed * distRate * delta;
+			}
+			else
+			{
+				//視界外：少しずつゲージ減少
+				m_alertGauge -= m_gaugeDecaySpeed * delta;
+			}
+
+			m_alertGauge = std::clamp(m_alertGauge, 0.0f, 1.0f);
+		}
+
+
 		switch (m_state)
 		{
 		case EnemyState::Patol:
 			UpdatePatol(delta);//巡回
 
-			wss << L"Patl";
+			wss << L"Patl Gauge:" << m_alertGauge;
 			//両眼視界に入っていたら捕獲モード
-			if (IsPlayerInSight(playerPos))
+			if (m_alertGauge >= 1.0f)
 			{
 				m_state = EnemyState::Chase;
 			}
@@ -111,8 +143,9 @@ namespace basecross {
 				m_state = EnemyState::Churu;
 			}
 			//単眼視界に入っていたら警戒モード
-			else if (AlertEye(playerPos))
+			else if (m_alertGauge > 0.3f)
 			{
+				m_lastPlayerPos = playerPos;
 				m_state = EnemyState::Alert;
 			}
 			else if (HearPlayer(playerPos))//聴覚でPlayerを見つけたら捜索モードに移行
@@ -122,15 +155,11 @@ namespace basecross {
 				m_searchChangeTime = 2.0f;
 				m_wanderTarget = playerPos;//最初の目的地は「最後に見た位置」に設定
 			}
-			else
-			{
-				m_state = EnemyState::Patol;
-			}
 			break;
 
 		case EnemyState::Alert:
-			wss << L"Alert";
-			if (IsPlayerInSight(playerPos))
+			wss << L"Alert Gauge:" << m_alertGauge;
+			if (m_alertGauge >= 1.0f)
 			{
 				m_state = EnemyState::Chase;
 			}
@@ -139,15 +168,15 @@ namespace basecross {
 			{
 				m_state = EnemyState::Churu;
 			}
-			else if (AlertEye(playerPos))
+			//両眼または単眼に見えている間は、立ち止まってゆっくりPlayerの方を向く
+			else if (inInnerSight || inOuterSight)
 			{
-				//単眼視界に入っていたらEnemyの向きをPlayer方向にする
 				TurnPlayer(playerPos, delta);
 				m_lastPlayerPos = playerPos;//Playerを見失ったときの座標を更新
 			}
-			else
+			//途中で物陰に隠れて見失った場合
+			else if(m_alertGauge <= 0.0f)
 			{
-				//-SetNextWayPoint();//一番近いウェイポイントを探して設定する
 				//見失ったら捜索モードに移行
 				m_state = EnemyState::Search;
 				m_searchTime = 10.0f;

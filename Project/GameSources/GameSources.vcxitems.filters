@@ -321,6 +321,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)EnemySight.h">
       <Filter>Objects\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)EnemyExpression.h">
+      <Filter>Objects\Enemy</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.cpp">
@@ -468,6 +471,9 @@
       <Filter>Objects\Item\Churu</Filter>
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)EnemySight.cpp">
+      <Filter>Objects\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)EnemyExpression.cpp">
       <Filter>Objects\Enemy</Filter>
     </ClCompile>
   </ItemGroup>

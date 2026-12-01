@@ -72,6 +72,10 @@ namespace basecross {
 		float m_churuWaitTime = 0.0f;
 
 		//発見ゲージ関係
+		float m_alertGauge = 0.0f;			//警戒ゲージ
+		float m_innerChargeSpeed = 0.8f;	//両眼視界での上昇速度（1.0 / 0.8）
+		float m_outerChergeSpeed = 0.35f;	//単眼視界での上昇速度（約2.8秒で発見）
+		float m_gaugeDecaySpeed = 0.4f;		//見失った後の減少速度（2.5秒で0に戻る）
 
 		enum class EnemyState
 		{
@@ -155,9 +159,15 @@ namespace basecross {
 			return m_state;
 		}
 
+		//チュールをゲットしたかどうかのゲッター関数
 		bool GetChuru()const
 		{
 			return m_GetChuru;
+		}
+
+		float GetAlertGauge() const
+		{
+			return m_alertGauge;
 		}
 
 		// 当たり判定
