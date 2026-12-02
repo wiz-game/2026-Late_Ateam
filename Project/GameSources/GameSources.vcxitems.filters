@@ -169,6 +169,9 @@
     <Filter Include="UI\UIController">
       <UniqueIdentifier>{f378106c-c7f4-4eaa-a563-b89457e9f8e1}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Objects\Cucumber">
+      <UniqueIdentifier>{33c178ff-7515-45f2-91f8-7de4f78d1388}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.h">
@@ -321,6 +324,9 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)EnemySight.h">
       <Filter>Objects\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Cucumber.h">
+      <Filter>Objects\Cucumber</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.cpp">
@@ -469,6 +475,9 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)EnemySight.cpp">
       <Filter>Objects\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Cucumber.cpp">
+      <Filter>Objects\Cucumber</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
