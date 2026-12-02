@@ -7,6 +7,151 @@
 #include "Project.h"
 
 namespace basecross {
+	//--------------------------------------------------------------------------------------
+	//	class InputManager : public GameObject;
+	//--------------------------------------------------------------------------------------
 
+	bool InputManager::Chack(MenuInput input)const
+	{
+		auto& device = App::GetApp()->GetInputDevice();
+
+		auto& key = device.GetKeyState();
+
+		auto& pad = device.GetControlerVec()[0];
+
+		switch (input)
+		{
+		case MenuInput::Up:
+			return key.m_bPressedKeyTbl['W'] || (pad.bConnected && (pad.wPressedButtons & XINPUT_GAMEPAD_DPAD_UP));
+
+		case MenuInput::Down:
+			return key.m_bPressedKeyTbl['S'] || (pad.bConnected && (pad.wPressedButtons & XINPUT_GAMEPAD_DPAD_DOWN));
+
+		case MenuInput::Decision:
+			return key.m_bPressedKeyTbl[VK_SPACE] || (pad.bConnected && (pad.wPressedButtons & XINPUT_GAMEPAD_A));
+
+		}
+		
+		return false;
+	}
+
+
+	//--------------------------------------------------------------------------------------
+	//	class MenuSelector : public GameObject;
+	//--------------------------------------------------------------------------------------
+
+	void MenuSelector::AddButton(const wstring& texture,const wstring& evventName)
+	{
+		OutputDebugStringW(L"AddButton\n");
+		MenuButtion data;
+
+		data.TextureKey = texture;
+		data.EventName = evventName;
+
+		const float startY = -100.0f;
+		const float offsetY = 150.0f;
+
+		float y = startY - static_cast<float>(m_buttons.size()) * offsetY;
+		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, Vec2(150.0f, 50.0f), Vec2(350.0f, y));
+	
+		data.UI = ui;
+
+		m_buttons.push_back(data);
+	}
+
+	void MenuSelector::OnCreate()
+	{
+		m_input = GetStage()->AddGameObject<InputManager>();
+
+		m_selectFrame = GetStage()->AddGameObject<StaticUI>
+			(L"SelectFrame", true, Vec2(350.0f, 230.0f), Vec2(0.0f, 0.0f));
+
+		//UpdateSelection();
+	}
+
+	void MenuSelector::InitializeMenu()
+	{
+		UpdateSelection();
+	}
+
+	void MenuSelector::OnUpdate()
+	{
+		if (m_buttons.empty())
+		{
+			return;
+		}
+
+		if (m_input->Chack(MenuInput::Up))
+		{
+			if (m_selectIndex > 0)
+			{
+				--m_selectIndex;
+
+				UpdateSelection();
+			}
+		}
+
+		if (m_input->Chack(MenuInput::Down))
+		{
+			if (m_selectIndex <
+				static_cast<int>(m_buttons.size()) - 1)
+			{
+				++m_selectIndex;
+
+				UpdateSelection();
+			}
+		}
+
+		if (m_input->Chack(MenuInput::Decision))
+		{
+			auto scene = App::GetApp()->GetScene<Scene>();
+
+			PostEvent(
+				0.0f,
+				GetThis<ObjectInterface>(),
+				scene,
+				m_buttons[m_selectIndex].EventName
+			);
+		}
+	}
+
+	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-25.0f, -5.0f);
+
+	void MenuSelector::UpdateSelection()
+	{
+		if (m_buttons.empty())
+		{
+			return;
+		}
+
+		if (m_selectIndex < 0)
+		{
+			return;
+		}
+
+		if (m_selectIndex >= static_cast<int>(m_buttons.size()))
+		{
+			return;
+		}
+
+		auto frame = m_selectFrame.lock();
+
+		if (!frame)	
+		{
+			return;
+		}
+
+		auto target = m_buttons[m_selectIndex].UI.lock();
+
+		if (!target)
+		{
+			return;
+		}
+
+		auto targetPos = target->GetComponent<Transform>()->GetPosition();
+
+		frame->GetComponent<Transform>()->SetPosition
+		(targetPos + Vec3(FRAME_OFFSET.x, FRAME_OFFSET.y, 0.0f));
+	}
 }
 //end basecross
