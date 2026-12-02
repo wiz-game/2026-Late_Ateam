@@ -83,14 +83,15 @@ namespace basecross {
 			CreateViewLight();
 			AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(300.0f, 150.0f), Vec2(500.0f, -300.0f));
 			AddGameObject<AnimUI>(L"MissionListFraem", true, Vec2(150.0f, 40.0f), Vec2(-460.0f, 300.0f));
-//----<Editor>------------------------------------------------------------------------------
+
+	//----<Editor>------------------------------------------------------------------------------
 			CreatePlayer();			// プレイヤーの作成	
 			auto mgr = AddGameObject<WayPointManager>();
 			SetSharedGameObject(L"WayPointManager", mgr);
 			LoadStage();			// ステージのロード	
 			RebuildStatic();		// スタティックオブジェクトの判定作成
 			AddGameObject<Editor>();// エディターの作成	
-//------------------------------------------------------------------------------------------
+	//------------------------------------------------------------------------------------------
 
 		}
 		catch (...) {

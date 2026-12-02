@@ -31,6 +31,7 @@ namespace basecross {
 	void TitleStage::OnCreate() {
 		try {
 			auto& app = App::GetApp();
+			SoundManager::Instance().AllStopSE();
 			SoundManager::Instance().PlayBGM(L"BGM_TitleStage");
 			CreateViewLight();
 			CreateTitleSprite();
