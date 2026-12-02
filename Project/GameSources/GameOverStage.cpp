@@ -31,6 +31,7 @@ namespace basecross {
 	void GameOverStage::OnCreate() {
 		try {
 			//ビューとライトの作成
+			SoundManager::Instance().PlaySE(L"SE_GameOver", false);
 			CreateViewLight();
 			CreateGameOverSprite();
 
