@@ -47,10 +47,10 @@ namespace basecross {
 
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 
-		if (pad.wPressedButtons & XINPUT_GAMEPAD_A || App::GetApp()->GetInputDevice().GetKeyState().m_bPressedKeyTbl[VK_SPACE])
-		{
-			PostEvent(0.0f, GetThis<TitleStage>(), scene, L"ToGameStage");
-		}
+		//if (pad.wPressedButtons & XINPUT_GAMEPAD_A || App::GetApp()->GetInputDevice().GetKeyState().m_bPressedKeyTbl[VK_SPACE])
+		//{
+		//	PostEvent(0.0f, GetThis<TitleStage>(), scene, L"ToGameStage");
+		//}
 
 	}
 	void TitleStage::CreateTitleSprite() {
@@ -58,8 +58,10 @@ namespace basecross {
 		AddGameObject<StaticUI>(L"TitleLogo", true, Vec2(550.0f, 350.0f), Vec2(350.0f, 100.0f));
 		
 		auto menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"ExitUI", L"ToTitleStage");
 		menu->AddButton(L"StartUI", L"ToGameStage");
+		menu->AddButton(L"ExitUI", L"ToTitleStage");
+
+		menu->InitializeMenu();
 
 		//auto Score = Player::DrawStrings();
 	}

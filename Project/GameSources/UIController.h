@@ -6,6 +6,7 @@
 #pragma once
 #include "stdafx.h"
 #include "AnimUI.h"
+#include "StaticUI.h"
 
 namespace basecross {
 
@@ -48,6 +49,9 @@ namespace basecross {
 		int m_selectIndex = 0;
 
 		shared_ptr<InputManager> m_input;
+		weak_ptr<StaticUI> m_selectFrame;
+
+		static const Vec2 FRAME_OFFSET;
 
 	public:
 		MenuSelector(const shared_ptr<Stage>& stage):
@@ -62,6 +66,8 @@ namespace basecross {
 			const wstring& texture,
 			const wstring& evventName
 		);
+
+		void InitializeMenu();
 
 	private:
 		void UpdateSelection();

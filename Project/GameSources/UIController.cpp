@@ -35,6 +35,11 @@ namespace basecross {
 		return false;
 	}
 
+
+	//--------------------------------------------------------------------------------------
+	//	class MenuSelector : public GameObject;
+	//--------------------------------------------------------------------------------------
+
 	void MenuSelector::AddButton(const wstring& texture,const wstring& evventName)
 	{
 		OutputDebugStringW(L"AddButton\n");
@@ -43,10 +48,10 @@ namespace basecross {
 		data.TextureKey = texture;
 		data.EventName = evventName;
 
-		const float startY = -200.0f;
+		const float startY = -100.0f;
 		const float offsetY = 150.0f;
 
-		float y = startY + static_cast<float>(m_buttons.size()) * offsetY;
+		float y = startY - static_cast<float>(m_buttons.size()) * offsetY;
 		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, Vec2(150.0f, 50.0f), Vec2(350.0f, y));
 	
 		data.UI = ui;
@@ -58,6 +63,14 @@ namespace basecross {
 	{
 		m_input = GetStage()->AddGameObject<InputManager>();
 
+		m_selectFrame = GetStage()->AddGameObject<StaticUI>
+			(L"SelectFrame", true, Vec2(350.0f, 230.0f), Vec2(0.0f, 0.0f));
+
+		//UpdateSelection();
+	}
+
+	void MenuSelector::InitializeMenu()
+	{
 		UpdateSelection();
 	}
 
@@ -70,25 +83,23 @@ namespace basecross {
 
 		if (m_input->Chack(MenuInput::Up))
 		{
-			--m_selectIndex;
-
-			if (m_selectIndex < 0)
+			if (m_selectIndex > 0)
 			{
-				m_selectIndex = static_cast<int>(m_buttons.size()) - 1;
-			}
+				--m_selectIndex;
 
-			UpdateSelection();
+				UpdateSelection();
+			}
 		}
 
 		if (m_input->Chack(MenuInput::Down))
 		{
-			++m_selectIndex;
-
-			if (m_selectIndex >= static_cast<int>(m_buttons.size()))
+			if (m_selectIndex <
+				static_cast<int>(m_buttons.size()) - 1)
 			{
-				m_selectIndex = 0;
+				++m_selectIndex;
+
+				UpdateSelection();
 			}
-			UpdateSelection();
 		}
 
 		if (m_input->Chack(MenuInput::Decision))
@@ -104,18 +115,43 @@ namespace basecross {
 		}
 	}
 
+	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-25.0f, -5.0f);
+
 	void MenuSelector::UpdateSelection()
 	{
-		for (size_t i = 0; i < m_buttons.size(); ++i)
+		if (m_buttons.empty())
 		{
-			auto ui =
-				m_buttons[i].UI.lock();
-
-			if (!ui)
-			{
-				continue;
-			}
+			return;
 		}
+
+		if (m_selectIndex < 0)
+		{
+			return;
+		}
+
+		if (m_selectIndex >= static_cast<int>(m_buttons.size()))
+		{
+			return;
+		}
+
+		auto frame = m_selectFrame.lock();
+
+		if (!frame)	
+		{
+			return;
+		}
+
+		auto target = m_buttons[m_selectIndex].UI.lock();
+
+		if (!target)
+		{
+			return;
+		}
+
+		auto targetPos = target->GetComponent<Transform>()->GetPosition();
+
+		frame->GetComponent<Transform>()->SetPosition
+		(targetPos + Vec3(FRAME_OFFSET.x, FRAME_OFFSET.y, 0.0f));
 	}
 }
 //end basecross
