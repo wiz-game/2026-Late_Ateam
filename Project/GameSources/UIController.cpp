@@ -9,6 +9,7 @@
 namespace basecross {
 	//--------------------------------------------------------------------------------------
 	//	class InputManager : public GameObject;
+	// ボタンの入力を管理するクラス
 	//--------------------------------------------------------------------------------------
 
 	bool InputManager::Chack(MenuInput input)const
@@ -38,11 +39,11 @@ namespace basecross {
 
 	//--------------------------------------------------------------------------------------
 	//	class MenuSelector : public GameObject;
+	// 　ボタンの表示と選択を管理するクラス
 	//--------------------------------------------------------------------------------------
 
 	void MenuSelector::AddButton(const wstring& texture,const wstring& evventName)
 	{
-		OutputDebugStringW(L"AddButton\n");
 		MenuButtion data;
 
 		data.TextureKey = texture;
@@ -115,7 +116,7 @@ namespace basecross {
 		}
 	}
 
-	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-25.0f, -5.0f);
+	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-0.0f, -0.0f);
 
 	void MenuSelector::UpdateSelection()
 	{
@@ -135,7 +136,7 @@ namespace basecross {
 		}
 
 		auto frame = m_selectFrame.lock();
-
+		frame->SetDrawLayer(1);
 		if (!frame)	
 		{
 			return;
