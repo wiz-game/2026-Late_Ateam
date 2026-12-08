@@ -42,18 +42,22 @@ namespace basecross {
 	// 　ボタンの表示と選択を管理するクラス
 	//--------------------------------------------------------------------------------------
 
-	void MenuSelector::AddButton(const wstring& texture,const wstring& evventName)
+	void MenuSelector::AddButton(
+		const wstring& texture,const wstring& evventName, 
+		const Vec2& scale, const Vec2& position)
 	{
 		MenuButtion data;
 
 		data.TextureKey = texture;
 		data.EventName = evventName;
+		data.Scale = scale;
+		data.Position = position;
 
 		const float startY = -100.0f;
 		const float offsetY = 150.0f;
 
 		float y = startY - static_cast<float>(m_buttons.size()) * offsetY;
-		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, Vec2(150.0f, 50.0f), Vec2(350.0f, y));
+		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, scale, position);
 	
 		data.UI = ui;
 
@@ -65,7 +69,7 @@ namespace basecross {
 		m_input = GetStage()->AddGameObject<InputManager>();
 
 		m_selectFrame = GetStage()->AddGameObject<StaticUI>
-			(L"SelectFrame", true, Vec2(350.0f, 230.0f), Vec2(0.0f, 0.0f));
+			(L"SelectFrame", true, Vec2(FRAME_SIZE_X, FRAME_SIZE_Y), Vec2(0.0f, 0.0f));
 
 		//UpdateSelection();
 	}
