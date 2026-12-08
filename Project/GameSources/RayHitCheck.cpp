@@ -31,18 +31,44 @@ namespace basecross {
 		auto BcDrawComp = dynamic_pointer_cast<BcBaseDraw>(baseDraw);
 		auto SmDrawComp = dynamic_pointer_cast<SmBaseDraw>(baseDraw);
 		bool isHit = false;
+		//if (BcDrawComp)
+		//{
+		//	//ポリゴンとの判定をとる
+		//	isHit = BcDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
+		//}
+		//if (SmDrawComp)
+		//{
+		//	//ポリゴンとの判定をとる
+		//	isHit = SmDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
+		//}
+		//return isHit;
+		//SmDrawComp->SetMeshResource(L"");
+
 		if (BcDrawComp)
 		{
-			//ポリゴンとの判定をとる
-			isHit = BcDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
+			// メッシュが無い(まだ作られていない・消えている)オブジェクトは、判定せずに無視する
+			if (BcDrawComp->GetMeshResource())
+			{
+				//ポリゴンとの判定をとる
+				isHit = BcDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
+			}
 		}
 		if (SmDrawComp)
 		{
-			//ポリゴンとの判定をとる
-			isHit = SmDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
+			if (SmDrawComp->GetMeshResource())
+			{
+				//ポリゴンとの判定をとる
+				isHit = SmDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
+			}
+			else if (SmDrawComp->GetMultiMeshResource())
+			{
+				// マルチメッシュ(PNTDXModelDrawなど)は三角形の判定ができないので、仮の球で判定する
+				float dis;
+				float radius = obj->GetComponent<Transform>()->GetScale().x * 1.2f;
+				isHit = HitTestVirtualSphere(obj, start, end, hit, dis, radius, false);
+			}
 		}
 		return isHit;
-		SmDrawComp->SetMeshResource(L"");
 	}
 
 	bool RayHitCheck::CheckDirection(const shared_ptr<GameObject>& obj, const Vec3& start, const Vec3& end)

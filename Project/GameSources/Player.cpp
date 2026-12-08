@@ -215,13 +215,13 @@ namespace basecross {
 	// チュールを投げる
 	bool Player::ThrowChuru()
 	{
-		// 世界から無くなったチュール(床の外に落ちて消えたものなど)を、記録から外す
+		// 消えたチュールを記録から外す
 		m_thrownChurus.erase(
 			std::remove_if(m_thrownChurus.begin(), m_thrownChurus.end(),
 				[](const std::weak_ptr<Churu>& churu) { return churu.expired(); }),
 			m_thrownChurus.end());
 
-		// 上限に達していたら、いちばん古いチュールを消して場所を空ける
+		// 上限に達していたらいちばん古いチュールを消して場所を空ける
 		while ((int)m_thrownChurus.size() >= MAX_CHURU)
 		{
 			if (auto oldest = m_thrownChurus.front().lock())
@@ -231,13 +231,13 @@ namespace basecross {
 			m_thrownChurus.pop_front();
 		}
 
-		// プレイヤーの向き(移動する向きと同じ。m_angleYは体の軸の向きなので、前向きは符号が逆になる)
+		// プレイヤーの向き
 		Vec3 forward(-sinf(m_angleY), 0.0f, -cosf(m_angleY));
 
 		const Vec3 churuScale(0.3f);
 		float churuRadius = churuScale.x * 0.5f;
 
-		// 手元(前方やや上)から投げ出す。手元までの間に壁があれば、その手前から出す(壁に埋まらないように)
+		// 手元から投げ出す。手元までの間に壁があれば、その手前から出す
 		Vec3 center = m_transComp->GetPosition();
 		Vec3 offset = forward * 0.8f + Vec3(0.0f, 0.2f, 0.0f);
 		float offsetLength = offset.length();
@@ -487,7 +487,7 @@ namespace basecross {
 			m_velocityY = 0.0f;
 		}
 
-		// 接地しているか
+		// 地面に触れているか
 		m_isGround = m_controller->GetIsOnGround();
 		if (m_isGround)
 		{
@@ -505,13 +505,13 @@ namespace basecross {
 			m_angleY = atan2f(-(inputVec.x * sinf(m_cameraAngleY) + inputVec.z * cosf(m_cameraAngleY)), (inputVec.x * cosf(m_cameraAngleY) - inputVec.z * sinf(m_cameraAngleY))) - XM_PIDIV2;
 		}
 
-		// Jolt側で壁・床にぶつかりながら動かす(結果の位置はTransformに入る)
+		// Jolt側で壁・床にぶつかりながら動かす
 		Vec3 prevPos = m_transComp->GetPosition();
 		m_controller->SetLinearVelocity(Vec3(m_velocityXZ.x, m_velocityY, m_velocityXZ.z));
 		m_controller->SetAngleY(m_angleY);
 		m_controller->Move(delta);
 
-		// 頭を天井にぶつけたら上昇をやめる(止めないと天井に張り付いたまま上昇速度が残る)
+		// ジャンプの上昇制限処理
 		Vec3 movedPos = m_transComp->GetPosition();
 		if (m_velocityY > 0.0f && (movedPos.y - prevPos.y) < m_velocityY * delta * 0.5f)
 		{
@@ -526,7 +526,7 @@ namespace basecross {
 	// プレイヤーのアップデートを一時的に止める処理
 	void Player::SetPlayerUpdateActive(bool isActive)
 	{
-		SetUpdateActive(isActive); // GameObject標準の関数を呼び出す
+		SetUpdateActive(isActive);
 	}
 }
 //end basecross

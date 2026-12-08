@@ -429,6 +429,7 @@ namespace basecross {
 
 			// マルチメッシュを使用しているオブジェクトかどうかのブール
 			bool useMulti = player != nullptr;
+
 			if (!useMulti)
 			{
 				isHit = RayHitCheck::HitTest(v, startPos, endPos, hitPos);
