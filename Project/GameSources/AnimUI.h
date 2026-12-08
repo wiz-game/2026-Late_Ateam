@@ -17,11 +17,21 @@ namespace basecross {
 		static constexpr float DEFAULT_Z_POS = 0.0f; // デフォルトのZ位置
 		static constexpr float DEFAULT_Z_SCALE = 1.0f; // デフォルトのZスケール
 
-		wstring m_TextureKey; // テクスチャキー
-		bool m_AlphaActive; // アルファを有効にするかどうか
-		Vec2 m_StartScale; // 初期スケール
-		Vec2 m_StartPos; // 初期位置
+		wstring m_textureKey; // テクスチャキー
+		bool m_alphaActive; // アルファを有効にするかどうか
+		Vec2 m_startScale; // 初期スケール
+		Vec2 m_startPos; // 初期位置
 
+		Col4 m_color = Col4(1.0f); // 色の情報
+		Col4 m_TargetColor = Col4(1.0f); // 目標の色の情報
+
+		Vec2 m_currentScale; // 現在のスケール
+		Vec2 m_targetScale; // 目標のスケール
+
+		bool m_isSelected = false;//選択状態
+
+		float m_colorLerpSpeed = 0.1f; // 色の補間速度
+		float m_scaleLerpSpeed = 0.1f; // スケールの補間速度
 
 	public:
 		// 構築と破棄
@@ -37,11 +47,40 @@ namespace basecross {
 		virtual void OnUpdate() override; // 更新
 		//virtual void OnDraw() override; // 描画
 
-		float m_UVMin = 0.0f; // UVの最小値
-		float m_UVMax = 1.0f; // UVの最大値
-		Col4 m_Color = Col4(1.0f); // 色の情報
+		//=================================================
+		// Color
+		//=================================================
+		void SetColor(const Col4& color);
+		void SetTargetColor(const Col4& color);
 
-		void SetFlashColor(const Col4& color); // フラッシュカラーを設定
+		const Col4& GetColor() const
+		{
+			return m_color;
+		}
+
+		//=================================================
+		// Scale
+		//=================================================	
+		
+		void SetTargetScale(const Vec2& scale);
+
+		//=================================================
+		// State
+		//=================================================
+		
+		void SetSelected(bool selected);
+		bool IsSelected() const
+		{
+			return m_isSelected;
+		}
+	
+		//=================================================
+		// UV
+		//=================================================
+	
+		float m_UVMin = 0.0f; // UVの最小値	
+		float m_UVMax = 1.0f; // UVの最大値
+
 	};
 
 }

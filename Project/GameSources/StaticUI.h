@@ -23,10 +23,10 @@ namespace basecross {
 		static constexpr float COLOR_WHITE = 1.0f; // 白色の色情報	
 
 
-		wstring m_TextureKey; // テクスチャキー
-		bool m_AlphaActive; // アルファを有効にするかどうか
-		Vec2 m_StartScale; // 初期スケール
-		Vec2 m_StartPos; // 初期位置
+		wstring m_textureKey; // テクスチャキー
+		bool m_alphaActive; // アルファを有効にするかどうか
+		Vec2 m_startScale; // 初期スケール
+		Vec2 m_startPos; // 初期位置
 
 	public:
 		// 構築と破棄

@@ -153,6 +153,19 @@ namespace basecross {
 
 		frame->GetComponent<Transform>()->SetPosition
 		(targetPos + Vec3(FRAME_OFFSET.x, FRAME_OFFSET.y, 0.0f));
+
+		for (size_t i = 0; i < m_buttons.size(); ++i)
+		{
+			auto button = m_buttons[i].UI.lock();
+			if (!button)
+			{
+				continue;
+			}
+
+			button->SetSelected(
+				i == static_cast<size_t>(m_selectIndex)
+			);
+		}
 	}
 }
 //end basecross
