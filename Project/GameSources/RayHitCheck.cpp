@@ -60,6 +60,13 @@ namespace basecross {
 				//ポリゴンとの判定をとる
 				isHit = SmDrawComp->HitTestStaticMeshSegmentTriangles(start, end, hit, triangle, triangleIndex);
 			}
+			else if (SmDrawComp->GetMultiMeshResource())
+			{
+				// マルチメッシュ(PNTDXModelDrawなど)は三角形の判定ができないので、仮の球で判定する
+				float dis;
+				float radius = obj->GetComponent<Transform>()->GetScale().x * 1.2f;
+				isHit = HitTestVirtualSphere(obj, start, end, hit, dis, radius, false);
+			}
 		}
 		return isHit;
 	}
