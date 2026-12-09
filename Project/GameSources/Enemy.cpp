@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "Enemy.h"
 #include "EnemySight.h"
+#include "EnemyExpression.h"
 
 namespace basecross {
 	void Enemy::InitDrawComp()
@@ -53,7 +54,7 @@ namespace basecross {
 		//プレイヤーの取得
 		m_player = GetStage()->GetSharedGameObject<Player>(L"Player");
 		m_wpManager = GetStage()->GetSharedGameObject<WayPointManager>(L"WayPointManager");
-
+		GetStage()->AddGameObject<EnemyExpression>(GetThis<Enemy>());
 
 		//角度は変わらないためOnCreateで実装
 		float inner = m_EyeAngle * 0.5f; //両眼の端
@@ -731,7 +732,7 @@ namespace basecross {
 
 				//キュウリを見つけたら気絶モードに移行
 				m_getKyuuri = true;
-				m_kyuuriWaitTime = 5.0f;//気絶時間を5秒に設定
+				m_kyuuriWaitTime = 30.0f;//気絶時間を30秒に設定
 				m_state = EnemyState::Kyuuri;
 				return;
 			}
