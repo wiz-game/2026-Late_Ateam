@@ -326,6 +326,7 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)Cucumber.h">
       <Filter>Objects\Cucumber</Filter>
+    </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)EnemyExpression.h">
       <Filter>Objects\Enemy</Filter>
     </ClInclude>
@@ -480,6 +481,7 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)Cucumber.cpp">
       <Filter>Objects\Cucumber</Filter>
+    </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)EnemyExpression.cpp">
       <Filter>Objects\Enemy</Filter>
     </ClCompile>
