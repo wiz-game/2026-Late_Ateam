@@ -56,8 +56,8 @@ namespace basecross {
 		AddGameObject<StaticUI>(L"TitleLogo", true, Vec2(550.0f, 350.0f), Vec2(350.0f, 100.0f));
 		
 		auto menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"StartUI", L"ToGameStage");
-		menu->AddButton(L"ExitUI", L"ToTitleStage");
+		menu->AddButton(L"StartUI", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(350.0f, -100.0f));
+		menu->AddButton(L"ExitUI", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(350.0f, -250.0f));
 
 		menu->InitializeMenu();
 

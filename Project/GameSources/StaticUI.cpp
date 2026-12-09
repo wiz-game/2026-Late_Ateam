@@ -16,10 +16,10 @@ namespace basecross {
 		const Vec2& StartPos
 	) :
 		GameObject(StagePtr),
-		m_TextureKey(TextureKey),
-		m_AlphaActive(AlphaActive),
-		m_StartScale(StartScale),
-		m_StartPos(StartPos)
+		m_textureKey(TextureKey),
+		m_alphaActive(AlphaActive),
+		m_startScale(StartScale),
+		m_startPos(StartPos)
 	{}
 
 	//初期化
@@ -65,17 +65,17 @@ namespace basecross {
 			1, 3, 2
 		};
 
-		SetAlphaActive(m_AlphaActive);
+		SetAlphaActive(m_alphaActive);
 
 		auto transform = AddComponent<Transform>();
 
-		transform->SetScale(Vec3(m_StartScale.x, m_StartScale.y, DEFAULT_Z_SCALE));
-		transform->SetPosition(Vec3(m_StartPos.x, m_StartPos.y, DEFAULT_Z_POS));
+		transform->SetScale(Vec3(m_startScale.x, m_startScale.y, DEFAULT_Z_SCALE));
+		transform->SetPosition(Vec3(m_startPos.x, m_startPos.y, DEFAULT_Z_POS));
 		transform->SetRotation(Vec3(0.0f, 0.0f, 0.0f));
 
 		auto draw = AddComponent<PCTSpriteDraw>(vertices, indices);
 		draw->SetSamplerState(SamplerState::LinearClamp);
-		draw->SetTextureResource(m_TextureKey);
+		draw->SetTextureResource(m_textureKey);
 	}
 
 }
