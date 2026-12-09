@@ -25,8 +25,7 @@ namespace basecross {
 	class Player : public GameObjectForEdit
 	{
 		std::shared_ptr<Transform> m_transComp; // トランスフォームはよく使うのでメンバにしておく
-		//std::shared_ptr<PNTStaticDraw> m_drawComp; // ドローコンポーネント
-		//std::shared_ptr<PNTDXModelDraw> m_drawComp; // ドローコンポーネント
+		std::shared_ptr<PNTDXModelDraw> m_ptrDraw; // ドローコンポーネント
 		std::shared_ptr<CharacterController> m_controller; // Joltで床・壁にぶつかりながら動かす
 
 		float m_speed; // 移動の速さ
