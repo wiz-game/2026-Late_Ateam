@@ -34,7 +34,6 @@ namespace basecross {
 		//プレイヤーの動き
 		NormalMove();
 
-
 		// アイテムのクールタイムを減らす
 		m_itemCoolTime = (std::max)(m_itemCoolTime - App::GetApp()->GetElapsedTime(), 0.0f);
 
@@ -117,8 +116,10 @@ namespace basecross {
 	// Drawコンポーネントの初期化
 	void Player::InitDrawComp()
 	{
-		auto ptrDraw = AddComponent<PNTDXModelDraw>();
-		ptrDraw->SetMultiMeshResource(L"Player_NinjaCat");
+		m_ptrDraw = AddComponent<PNTDXModelDraw>();
+		m_ptrDraw->SetMultiMeshResource(L"Player_NinjaCat");
+		m_ptrDraw->AddAnimation(L"Ninjaneko_wait", 0, 30, true);
+		m_ptrDraw->ChangeCurrentAnimation(L"Ninjaneko_wait");
 
 		// 影付け
 		auto shadowComp = AddComponent<Shadowmap>();
@@ -131,7 +132,7 @@ namespace basecross {
 		mR.rotation(q);
 		span *= mT;
 		span *= mR;
-		ptrDraw->SetMeshToTransformMatrix(span);
+		m_ptrDraw->SetMeshToTransformMatrix(span);
 		shadowComp->SetMeshToTransformMatrix(span);        // 影にも同じ補正
 
 	}
