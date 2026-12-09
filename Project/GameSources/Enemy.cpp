@@ -135,6 +135,12 @@ namespace basecross {
 			m_alertGauge = std::clamp(m_alertGauge, 0.0f, 1.0f);
 		}
 
+		auto gameStage = std::dynamic_pointer_cast<GameStage>(GetStage());
+		bool isActionCamera = false;
+		if (gameStage)
+		{
+			isActionCamera = gameStage->GetIsActionCamera();
+		}
 
 		switch (m_state)
 		{
@@ -142,28 +148,36 @@ namespace basecross {
 			UpdatePatol(delta);//巡回
 
 			wss << L"Patl Gauge:" << m_alertGauge;
-			//両眼視界に入っていたら捕獲モード
-			if (m_alertGauge >= 1.0f)
+			
+			if (!isActionCamera)
 			{
-				m_state = EnemyState::Chase;
+				//両眼視界に入っていたら捕獲モード
+				if (m_alertGauge >= 1.0f)
+				{
+					m_state = EnemyState::Chase;
+				}
+				//チュールを見つけたらチュールへ向かう
+				else if (FindChuru())
+				{
+					m_state = EnemyState::Churu;
+				}
+				//単眼視界に入っていたら警戒モード
+				else if (m_alertGauge > 0.3f)
+				{
+					m_lastPlayerPos = playerPos;
+					m_state = EnemyState::Alert;
+				}
+				else if (HearPlayer(playerPos))//聴覚でPlayerを見つけたら捜索モードに移行
+				{
+					m_state = EnemyState::Search;
+					m_searchTime = 10.0f;
+					m_searchChangeTime = 2.0f;
+					m_wanderTarget = playerPos;//最初の目的地は「最後に見た位置」に設定
+				}
 			}
-			//チュールを見つけたらチュールへ向かう
-			else if (FindChuru())
+			else
 			{
-				m_state = EnemyState::Churu;
-			}
-			//単眼視界に入っていたら警戒モード
-			else if (m_alertGauge > 0.3f)
-			{
-				m_lastPlayerPos = playerPos;
-				m_state = EnemyState::Alert;
-			}
-			else if (HearPlayer(playerPos))//聴覚でPlayerを見つけたら捜索モードに移行
-			{
-				m_state = EnemyState::Search;
-				m_searchTime = 10.0f;
-				m_searchChangeTime = 2.0f;
-				m_wanderTarget = playerPos;//最初の目的地は「最後に見た位置」に設定
+				m_state = EnemyState::Patol;
 			}
 			break;
 
@@ -707,7 +721,8 @@ namespace basecross {
 				Vec3 toTarget = churuPos - m_pos;
 				float dist = toTarget.length();
 
-				if (dist < m_churuRange)
+				//チュールが範囲内にあり、壁に遮られていなければチュールに反応する
+				if (dist < m_churuRange && !IsBlockedByWall(m_pos, churuPos))
 				{
 					m_churuObj = obj;
 					return true;
@@ -731,8 +746,8 @@ namespace basecross {
 				m_churuWaitTime = 0.0f;
 
 				//キュウリを見つけたら気絶モードに移行
-				m_getKyuuri = true;
-				m_kyuuriWaitTime = 30.0f;//気絶時間を30秒に設定
+				m_stun = true;
+				m_kyuuriWaitTime = KYUURI_STUN_DURATION;//気絶時間を設定
 				m_state = EnemyState::Kyuuri;
 				return;
 			}
@@ -830,15 +845,15 @@ namespace basecross {
 	//気絶している処理
 	void Enemy::UpdateKyuuri(float delta)
 	{
-		if (m_getKyuuri)
+		if (m_stun)
 		{
 			auto  kyuuri = m_kyuuriObj.lock();
-			if (kyuuri && m_kyuuriWaitTime > 4.6f)
+			if (kyuuri && m_kyuuriWaitTime > KYUURI_STUN_DURATION - KYUURI_TURN_TIME)
 			{
 				Vec3 kyuuriPos = kyuuri->GetComponent<Transform>()->GetPosition();
 				TurnPlayer(kyuuriPos, delta * 6.0f);//素早く振り向く
 			}
-			else if (m_kyuuriWaitTime > 4.5f)
+			else if (m_kyuuriWaitTime > KYUURI_STUN_DURATION - KYUURI_JUMP_TIME)
 			{
 				m_wantJump = true;	//驚いてジャンプする
 
@@ -853,7 +868,7 @@ namespace basecross {
 			//気絶時間が終わったら巡回モードに戻る
 			if (m_kyuuriWaitTime <= 0.0f)
 			{
-				m_getKyuuri = false;
+				m_stun = false;
 				m_kyuuriObj.reset();
 				ApplyRotation();//上下反転を元に戻す
 

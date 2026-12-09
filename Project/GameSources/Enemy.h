@@ -73,9 +73,13 @@ namespace basecross {
 
 		//キュウリ関係
 		std::weak_ptr<GameObject> m_kyuuriObj;	//キュウリオブジェクト
-		bool m_getKyuuri = false;
+		bool m_stun = false;
 		float m_kyuuriRange = 3.0f;	//キュウリに気づく範囲
-		float m_kyuuriWaitTime = 30.0f;//キュウリで気絶している時間
+		float m_kyuuriWaitTime = 0.0f;//キュウリで気絶している時間
+
+		static constexpr float KYUURI_STUN_DURATION = 30.0f; //キュウリで気絶している時間
+		static constexpr float KYUURI_TURN_TIME = 0.3f; //キュウリを見つけたときに振り向く時間
+		static constexpr float KYUURI_JUMP_TIME = 0.5f; //キュウリを見つけたときにジャンプ＆倒れるまでの時間
 
 		//発見ゲージ関係
 		float m_alertGauge = 0.0f;			//警戒ゲージ
@@ -141,7 +145,7 @@ namespace basecross {
 		//キュウリ関係の関数
 		bool FindKyuuri();				//範囲内のキュウリを探す
 		void UpdateKyuuri(float delta);	//気絶している処理
-
+		bool GetStun() const { return m_stun; }	//気絶しているかどうかのゲッター関数
 
 		// エディター接続関係
 		void ResetToSpawn();               // 置いた位置・向きに戻す(エディターに入るとき)

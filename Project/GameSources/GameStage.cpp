@@ -178,11 +178,13 @@ namespace basecross {
 			{
 				playMove->SetPlayerUpdateActive(false);
 				m_view->SetCamera(m_actionCamera);
+				m_isActionCamera = true;
 			}
 			else
 			{
 				playMove->SetPlayerUpdateActive(true);
 				m_view->SetCamera(m_camera);
+				m_isActionCamera = false;
 			}
 		}
 
