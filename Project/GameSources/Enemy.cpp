@@ -9,14 +9,6 @@
 namespace basecross {
 	void Enemy::InitDrawComp()
 	{
-		//m_drawComp = AddComponent<PNTStaticDraw>();
-		//m_drawComp->SetMeshResource(L"DEFAULT_CUBE");
-		//m_drawComp->SetDiffuse(Col4(1.0f, 0.0f, 0.0f, 1.0f));
-
-		//// 影付け
-		//auto shadowComp = AddComponent<Shadowmap>();
-		//shadowComp->SetMeshResource(L"DEFAULT_CUBE");
-
 		auto ptrDraw = AddComponent<PNTDXModelDraw>();
 		ptrDraw->SetMultiMeshResource(L"SamuraiNako_model");
 
@@ -33,8 +25,6 @@ namespace basecross {
 		);
 		ptrDraw->SetMeshToTransformMatrix(span);
 		shadowComp->SetMeshToTransformMatrix(span);        // 影にも同じ補正
-
-
 	}
 
 	void Enemy::InitTransComp()
@@ -58,7 +48,7 @@ namespace basecross {
 		m_spawnPos = m_pos;
 
 		auto ptrColl = AddComponent<CollisionObb>();
-		ptrColl->SetDrawActive(true);
+		//ptrColl->SetDrawActive(true);
 
 		//プレイヤーの取得
 		m_player = GetStage()->GetSharedGameObject<Player>(L"Player");
@@ -284,19 +274,26 @@ namespace basecross {
 			//両眼視界に入っていたら捕獲モード
 			if (IsPlayerInSight(playerPos))
 			{
-				m_GetChuru = false;
+				m_getChuru = false;	
 				m_churuWaitTime = 0.0f;
 				m_state = EnemyState::Chase;
 			}
 			//単眼視界に入っていたら警戒モード
 			else if (AlertEye(playerPos))
 			{
-				m_GetChuru = false;
+				m_getChuru = false;
 				m_churuWaitTime = 0.0f;
 				m_state = EnemyState::Alert;
 			}
 
 			break;
+
+		case EnemyState::Kyuuri:
+			UpdateKyuuri(delta);
+			wss << L"Kyuuri:" << m_kyuuriWaitTime;
+
+			break;
+
 
 		case EnemyState::Catch:
 			break;
@@ -724,12 +721,26 @@ namespace basecross {
 	void Enemy::UpdateChuru(float delta)
 	{
 		//到着して待機中の処理
-		if (m_GetChuru)
+		if (m_getChuru)
 		{
+			//チュールを食べた後、範囲内にキュウリがあればそちらの方向を向く
+			if (FindKyuuri())
+			{
+				m_getChuru = false;
+				m_churuWaitTime = 0.0f;
+
+				//キュウリを見つけたら気絶モードに移行
+				m_getKyuuri = true;
+				m_kyuuriWaitTime = 5.0f;//気絶時間を5秒に設定
+				m_state = EnemyState::Kyuuri;
+				return;
+			}
+
+			//チュールを食べた後、範囲内にキュウリがなければ一定時間待機して巡回に戻る
 			m_churuWaitTime -= delta;
 			if (m_churuWaitTime <= 0.0f)
 			{
-				m_GetChuru = false;
+				m_getChuru = false;
 
 				SetNextWayPoint();
 				m_state = EnemyState::Patol;
@@ -777,15 +788,81 @@ namespace basecross {
 		{
 			//到着したらチュールの方向を向く
 			TurnPlayer(churuPos, delta);
-			GetStage()->RemoveGameObject<GameObject>(Churu);
+			GetStage()->RemoveGameObject<GameObject>(Churu);//チュールを消す
 			m_churuObj.reset();
 
 			//消去フラグと停止タイマーをセット
-			m_GetChuru = true;
+			m_getChuru = true;
 			m_churuWaitTime = 3.0f;
 		}
-
 	}
+
+	//範囲内のキュウリを探す
+	bool Enemy::FindKyuuri()
+	{
+		for (auto obj : GetStage()->GetGameObjectVec())
+		{
+			if (obj->FindTag(L"Kyuuri"))
+			{
+				Vec3 kyuuriPos = obj->GetComponent<Transform>()->GetPosition();
+				Vec3 toTarget = kyuuriPos - m_pos;
+				toTarget.y = 0.0f;
+				float dist = toTarget.length();
+
+				if (dist < m_kyuuriRange && dist > 0.001f)
+				{
+					toTarget.normalize();
+					float dot = toTarget.dot(m_forward);
+
+					//正面から見て、ある程度後ろにあるキュウリを見つけたら気絶する
+					if (dot < -0.3f && !IsBlockedByWall(m_pos, kyuuriPos))
+					{
+						m_kyuuriObj = obj;
+						return true;
+					}
+				}
+			}
+		}
+		return  false;
+	}
+
+	//気絶している処理
+	void Enemy::UpdateKyuuri(float delta)
+	{
+		if (m_getKyuuri)
+		{
+			auto  kyuuri = m_kyuuriObj.lock();
+			if (kyuuri && m_kyuuriWaitTime > 4.6f)
+			{
+				Vec3 kyuuriPos = kyuuri->GetComponent<Transform>()->GetPosition();
+				TurnPlayer(kyuuriPos, delta * 6.0f);//素早く振り向く
+			}
+			else if (m_kyuuriWaitTime > 4.5f)
+			{
+				m_wantJump = true;	//驚いてジャンプする
+
+				//現在の向きを保ったまま、上下反転させる
+				float angleY = atan2(m_forward.x, m_forward.z);
+				m_transComp->SetRotation(-XM_PIDIV2, angleY, 0.0f);
+			}
+
+			//気絶タイマーを減らす
+			m_kyuuriWaitTime -= delta;
+
+			//気絶時間が終わったら巡回モードに戻る
+			if (m_kyuuriWaitTime <= 0.0f)
+			{
+				m_getKyuuri = false;
+				m_kyuuriObj.reset();
+				ApplyRotation();//上下反転を元に戻す
+
+				SetNextWayPoint();
+				m_state = EnemyState::Patol;
+			}
+			return;
+		}
+	}
+
 
 
 	//壁に遮られているか判定
