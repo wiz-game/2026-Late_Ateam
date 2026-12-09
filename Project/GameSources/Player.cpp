@@ -28,6 +28,9 @@ namespace basecross {
 
 	void Player::OnUpdate()
 	{
+		// サイレントキルできる敵を探す
+		UpdateSilentKillTarget();
+
 		//プレイヤーの動き
 		NormalMove();
 
@@ -39,6 +42,16 @@ namespace basecross {
 		if (GetIsItemPressed())
 		{
 			UseItem();
+		}
+
+		// サイレントキル(選択肢が出ているときだけ)
+		if (GetCanSilentKill() && GetIsSilentKillPressed())
+		{
+			auto target = m_silentKillTarget.lock();
+			if (target)
+			{
+				PlaceCucumber(target);
+			}
 		}
 	}
 
@@ -66,8 +79,13 @@ namespace basecross {
 
 		if (Other->FindTag(L"Enemy"))
 		{
-			SoundManager::Instance().StopBGM();
-			PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameOverStage");
+			auto enemy = dynamic_pointer_cast<Enemy>(Other);
+			bool isStunned = false;// enemy&& enemy->GetIsStunned();
+			if (!isStunned)
+			{
+				SoundManager::Instance().StopBGM();
+				PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameOverStage");
+			}
 		}
 	}
 
@@ -87,7 +105,13 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_A || key.m_bPressedKeyTbl[VK_SPACE]);
+		bool isPadA = (pad.wPressedButtons & XINPUT_GAMEPAD_A) != 0;
+		if (GetCanSilentKill())
+		{
+			isPadA = false;
+		}
+
+		return isPadA || key.m_bPressedKeyTbl[VK_SPACE];
 	}
 
 	// Drawコンポーネントの初期化
@@ -242,6 +266,106 @@ namespace basecross {
 
 		// 途中で何かに当たったら影の中
 		return dis < rayLength;
+	}
+
+
+	// 敵がチュールに夢中か
+	// (いまは「チュールの場所に着いて食べている間」だけ。Enemy側にチュール状態を返す関数ができたら、ここだけ差し替える)
+	bool Player::GetIsEnemyDistracted(const std::shared_ptr<Enemy>& enemy) const
+	{
+		return enemy->GetChuru();
+	}
+
+	// サイレントキルできる敵(チュールに夢中で、近くにいる敵)を探す
+	void Player::UpdateSilentKillTarget()
+	{
+		m_silentKillTarget.reset();
+
+		// キュウリが残っている間は、新しく置けない
+		if (!m_cucumber.expired())
+		{
+			return;
+		}
+
+		Vec3 playerPos = m_transComp->GetPosition();
+		std::shared_ptr<Enemy> nearest;
+		float nearestDis = SILENT_KILL_RANGE;
+
+		for (auto& obj : GetStage()->GetGameObjectVec())
+		{
+			if (!obj->FindTag(L"Enemy"))
+			{
+				continue;
+			}
+
+			auto enemy = dynamic_pointer_cast<Enemy>(obj);
+			if (!enemy || !GetIsEnemyDistracted(enemy))
+			{
+				continue;
+			}
+
+			Vec3 diff = enemy->GetComponent<Transform>()->GetPosition() - playerPos;
+			diff.y = 0.0f;
+			float dis = diff.length();
+			if (dis <= nearestDis)
+			{
+				nearestDis = dis;
+				nearest = enemy;
+			}
+		}
+
+		m_silentKillTarget = nearest;
+	}
+
+	// サイレントキルの操作がされたか(パッド:A / キーボード:F)
+	bool Player::GetIsSilentKillPressed()
+	{
+		auto& app = App::GetApp();
+		auto pad = app->GetInputDevice().GetControlerVec()[0];
+		auto key = app->GetInputDevice().GetKeyState();
+
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_A) != 0 || key.m_bPressedKeyTbl['F'];
+	}
+
+	// 敵の後ろにキュウリを置く(置けたらtrue)
+	bool Player::PlaceCucumber(const std::shared_ptr<Enemy>& enemy)
+	{
+		const Vec3 cucumberScale(0.5f, 0.5f, 0.5f);
+		float radius = cucumberScale.x * 0.5f;
+
+		// 敵の向いている方向(Transformの向き)と反対 = 後ろ
+		Vec3 forward = enemy->GetComponent<Transform>()->GetForward();
+		forward.y = 0.0f;
+		if (forward.length() < 0.01f)
+		{
+			return false;
+		}
+		Vec3 backDir = forward.normalize() * -1.0f;
+
+		// 敵の真後ろへ。壁があれば、その手前まで
+		Vec3 enemyPos = enemy->GetComponent<Transform>()->GetPosition();
+		float backDis = JoltStatic::GetSphereCastDistance(enemyPos, backDir, CUCUMBER_BEHIND_DISTANCE, radius);
+		if (backDis < CUCUMBER_MIN_DISTANCE)
+		{
+			return false; // 後ろがほとんど壁で置けない
+		}
+		Vec3 backPos = enemyPos + backDir * backDis;
+
+		// 床の高さに合わせる(少し上から真下へ)
+		const float castUp = -0.5f;
+		const float castDown = 3.0f;
+		Vec3 start = backPos + Vec3(0.0f, castUp, 0.0f);
+		float downDis = JoltStatic::GetSphereCastDistance(start, Vec3(0.0f, -1.0f, 0.0f), castDown, radius);
+		if (downDis >= castDown)
+		{
+			return false; // 後ろに床が無い
+		}
+		Vec3 pos = start + Vec3(0.0f, -downDis, 0.0f);
+
+		float yaw = atan2f(forward.x, forward.z);
+		auto cucumber = GetStage()->AddGameObject<Cucumber>(cucumberScale, Vec3(0.0f, yaw, 0.0f), pos);
+		m_cucumber = cucumber;
+		return true;
 	}
 
 	//入力された移動操作のベクトルを返す関数

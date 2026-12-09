@@ -12,6 +12,8 @@ namespace basecross {
 
 	class CharacterController; 
 	class Churu;
+	class Enemy;
+	class Cucumber;
 
 	// 使えるアイテムの種類
 	enum class ItemType
@@ -50,6 +52,16 @@ namespace basecross {
 		static constexpr float ITEM_COOL_TIME = 2.0f;  // アイテムを使ったあとのクールタイム(秒)
 		float m_itemCoolTime = 0.0f;                   // クールタイムの残り(秒)。0なら使える
 
+		// キュウリ関係
+		std::weak_ptr<Enemy> m_silentKillTarget;                // いまサイレントキルできる敵
+		std::weak_ptr<Cucumber> m_cucumber;                     // 置いたキュウリ(残っている間は新しく置けない)
+		static constexpr float SILENT_KILL_RANGE = 3.0f;        // 敵とこの距離以内で選択肢が出る
+		static constexpr float CUCUMBER_BEHIND_DISTANCE = 2.0f; // 敵の何m後ろに置くか
+		static constexpr float CUCUMBER_MIN_DISTANCE = 1.0f;    // 後ろがこれより狭いと置けない
+		void UpdateSilentKillTarget();                          // 選択肢を出せる敵を探す
+		bool GetIsSilentKillPressed();                          // サイレントキルの操作がされたか
+		bool GetIsEnemyDistracted(const std::shared_ptr<Enemy>& enemy) const; // 敵がチュールに夢中か
+		bool PlaceCucumber(const std::shared_ptr<Enemy>& enemy); // 敵の後ろにキュウリを置く(置けたらtrue)
 		float m_airControl = 0.1f;
 
 		static constexpr float COLL_RADIUS = 0.6f;  // カプセルの半径(幅は1.2)
@@ -107,6 +119,9 @@ namespace basecross {
 
 		// クールタイムの残り(秒)
 		float GetItemCoolTime() const { return m_itemCoolTime; }
+
+		// サイレントキルの選択肢を出してよいか(UI用)
+		bool GetCanSilentKill() const { return !m_silentKillTarget.expired(); }
 
 		// プレイヤーの動き
 		bool NormalMove();
