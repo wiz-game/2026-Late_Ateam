@@ -16,10 +16,12 @@ namespace basecross {
 		const Vec2& StartPos
 	) :
 		GameObject(StagePtr),
-		m_TextureKey(TextureKey),
-		m_AlphaActive(AlphaActive),
-		m_StartScale(StartScale),
-		m_StartPos(StartPos)
+		m_textureKey(TextureKey),
+		m_alphaActive(AlphaActive),
+		m_startScale(StartScale),
+		m_startPos(StartPos),
+		m_currentScale(StartScale),
+		m_targetScale(StartScale)
 	{}
 
 	//初期化
@@ -32,28 +34,28 @@ namespace basecross {
 			{
 				VertexPositionColorTexture(
 					Vec3(-DEFAULT_Z_SCALE, DEFAULT_Z_SCALE, DEFAULT_Z_POS),
-					m_Color,
+					m_color,
 					Vec2(m_UVMin, m_UVMin)
 				)
 			},
 			{
 				VertexPositionColorTexture(
 					Vec3(DEFAULT_Z_SCALE, DEFAULT_Z_SCALE, DEFAULT_Z_POS),
-					m_Color,
+					m_color,
 					Vec2(m_UVMax, m_UVMin)
 				)
 			},
 			{
 				VertexPositionColorTexture(
 					Vec3(-DEFAULT_Z_SCALE, -DEFAULT_Z_SCALE, DEFAULT_Z_POS),
-					m_Color,
+					m_color,
 					Vec2(m_UVMin, m_UVMax)
 				)
 			},
 			{
 				VertexPositionColorTexture(
 					Vec3(DEFAULT_Z_SCALE, -DEFAULT_Z_SCALE, DEFAULT_Z_POS),
-					m_Color,
+					m_color,
 					Vec2(m_UVMax, m_UVMax)
 				)
 			}
@@ -65,24 +67,109 @@ namespace basecross {
 			1, 3, 2
 		};
 
-		SetAlphaActive(m_AlphaActive);
+		SetAlphaActive(m_alphaActive);
 
 		auto transform = AddComponent<Transform>();
 
-		transform->SetScale(Vec3(m_StartScale.x, m_StartScale.y, DEFAULT_Z_SCALE));
-		transform->SetPosition(Vec3(m_StartPos.x, m_StartPos.y, DEFAULT_Z_POS));
-		transform->SetRotation(Vec3(0.0f, 0.0f, 0.0f));
+		transform->SetScale(Vec3(m_startScale.x, m_startScale.y, DEFAULT_Z_SCALE));
+		transform->SetPosition(Vec3(m_startPos.x, m_startPos.y, DEFAULT_Z_POS));
+		transform->SetRotation(Vec3(0.0f));
 
 		auto draw = AddComponent<PCTSpriteDraw>(vertices, indices);
 		draw->SetSamplerState(SamplerState::LinearClamp);
-		draw->SetTextureResource(m_TextureKey);
-
+		draw->SetTextureResource(m_textureKey);
+		draw->SetDiffuse(m_color);
 	}
 
 	void AnimUI::OnUpdate()
 	{
+		//==========================
+		// Color Lerp : 色の補間
+		//==========================
 
+		m_color.x += (m_TargetColor.x - m_color.x) * m_colorLerpSpeed;
+		m_color.y += (m_TargetColor.y - m_color.y) * m_colorLerpSpeed;
+		m_color.z += (m_TargetColor.z - m_color.z) * m_colorLerpSpeed;
+		m_color.w += (m_TargetColor.w - m_color.w) * m_colorLerpSpeed;
+
+		auto draw = GetComponent<PCTSpriteDraw>();
+		if (draw)
+		{
+			draw->SetDiffuse(m_color);
+		}
+
+		//==========================
+		// Scale Lerp : 拡大縮小の補間
+		//==========================
+
+		m_currentScale.x += (m_targetScale.x - m_currentScale.x) * m_scaleLerpSpeed;
+		m_currentScale.y += (m_targetScale.y - m_currentScale.y) * m_scaleLerpSpeed;
+
+		auto transform = GetComponent<Transform>();
+		if (transform)
+		{
+			transform->SetScale(Vec3(m_currentScale.x, m_currentScale.y, DEFAULT_Z_SCALE));
+		}
 	}
 
+	//--------------------------------------
+	// Color
+	//--------------------------------------
+	void AnimUI::SetColor(const Col4& color)
+	{
+		m_color = color;
+		m_targetScale = color;
+
+		auto draw = GetComponent<PCTSpriteDraw>();
+		if (draw)
+		{
+			draw->SetDiffuse(color);
+		}
+	}
+
+	void AnimUI::SetTargetColor(const Col4& color)
+	{
+		m_TargetColor = color;
+	}
+
+	//--------------------------------------
+	// Scale
+	//--------------------------------------
+	void AnimUI::SetTargetScale(const Vec2& scale)
+	{
+		m_targetScale = scale;
+	}
+
+	//--------------------------------------
+	// State
+	//--------------------------------------
+	void AnimUI::SetSelected(bool selected)
+	{
+		m_isSelected = selected;
+
+		if (selected)
+		{
+			SetTargetColor(
+				Col4(1.0f, 1.0f, 0.5f, 1.0f)
+			);
+
+			SetTargetScale(
+				Vec2(
+					m_startScale.x * 1.1f,
+					m_startScale.y * 1.1f
+				)
+			);
+		}
+		else
+		{
+			SetTargetColor(
+				Col4(1.0f)
+			);
+
+			SetTargetScale(
+				m_startScale
+			);
+		}
+	}
 }
 //end basecross

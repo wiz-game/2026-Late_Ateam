@@ -53,15 +53,19 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 
 
-		if (pad.wPressedButtons & XINPUT_GAMEPAD_A || App::GetApp()->GetInputDevice().GetKeyState().m_bPressedKeyTbl[VK_SPACE])
-		{
-			PostEvent(0.0f, GetThis<GameOverStage>(), scene, L"ToTitleStage");
-		}
+		//if (pad.wPressedButtons & XINPUT_GAMEPAD_A || App::GetApp()->GetInputDevice().GetKeyState().m_bPressedKeyTbl[VK_SPACE])
+		//{
+		//	PostEvent(0.0f, GetThis<GameOverStage>(), scene, L"ToTitleStage");
+		//}
 
 	}
 
 	void GameOverStage::CreateGameOverSprite() {
 		AddGameObject<StaticUI>(L"MissionFail", true, Vec2(800.0f, 350.0f), Vec2(0.0f, 200.0f));
+		auto menu = AddGameObject<MenuSelector>();
+		menu->AddButton(L"Retry", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f));
+		menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -250.0f));
+		menu->InitializeMenu();
 	}
 
 }

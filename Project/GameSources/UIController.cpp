@@ -9,6 +9,7 @@
 namespace basecross {
 	//--------------------------------------------------------------------------------------
 	//	class InputManager : public GameObject;
+	// ボタンの入力を管理するクラス
 	//--------------------------------------------------------------------------------------
 
 	bool InputManager::Chack(MenuInput input)const
@@ -38,21 +39,25 @@ namespace basecross {
 
 	//--------------------------------------------------------------------------------------
 	//	class MenuSelector : public GameObject;
+	// 　ボタンの表示と選択を管理するクラス
 	//--------------------------------------------------------------------------------------
 
-	void MenuSelector::AddButton(const wstring& texture,const wstring& evventName)
+	void MenuSelector::AddButton(
+		const wstring& texture,const wstring& evventName, 
+		const Vec2& scale, const Vec2& position)
 	{
-		OutputDebugStringW(L"AddButton\n");
 		MenuButtion data;
 
 		data.TextureKey = texture;
 		data.EventName = evventName;
+		data.Scale = scale;
+		data.Position = position;
 
 		const float startY = -100.0f;
 		const float offsetY = 150.0f;
 
 		float y = startY - static_cast<float>(m_buttons.size()) * offsetY;
-		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, Vec2(150.0f, 50.0f), Vec2(350.0f, y));
+		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, scale, position);
 	
 		data.UI = ui;
 
@@ -64,7 +69,7 @@ namespace basecross {
 		m_input = GetStage()->AddGameObject<InputManager>();
 
 		m_selectFrame = GetStage()->AddGameObject<StaticUI>
-			(L"SelectFrame", true, Vec2(350.0f, 230.0f), Vec2(0.0f, 0.0f));
+			(L"SelectFrame", true, Vec2(FRAME_SIZE_X, FRAME_SIZE_Y), Vec2(0.0f, 0.0f));
 
 		//UpdateSelection();
 	}
@@ -115,7 +120,7 @@ namespace basecross {
 		}
 	}
 
-	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-25.0f, -5.0f);
+	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-0.0f, -0.0f);
 
 	void MenuSelector::UpdateSelection()
 	{
@@ -135,7 +140,7 @@ namespace basecross {
 		}
 
 		auto frame = m_selectFrame.lock();
-
+		frame->SetDrawLayer(1);
 		if (!frame)	
 		{
 			return;
@@ -152,6 +157,19 @@ namespace basecross {
 
 		frame->GetComponent<Transform>()->SetPosition
 		(targetPos + Vec3(FRAME_OFFSET.x, FRAME_OFFSET.y, 0.0f));
+
+		for (size_t i = 0; i < m_buttons.size(); ++i)
+		{
+			auto button = m_buttons[i].UI.lock();
+			if (!button)
+			{
+				continue;
+			}
+
+			button->SetSelected(
+				i == static_cast<size_t>(m_selectIndex)
+			);
+		}
 	}
 }
 //end basecross
