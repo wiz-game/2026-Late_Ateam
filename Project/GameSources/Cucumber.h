@@ -15,7 +15,7 @@ namespace basecross {
 		Vec3 m_Rotation;
 		Vec3 m_Position;
 
-		static constexpr float LIFE_TIME = 15.0f; 
+		static constexpr float LIFE_TIME = 3.0f; 
 		float m_lifeTime = LIFE_TIME;
 		bool m_isDismissed = false; 
 

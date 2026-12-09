@@ -79,7 +79,7 @@ namespace basecross {
 		if (Other->FindTag(L"Enemy"))
 		{
 			auto enemy = dynamic_pointer_cast<Enemy>(Other);
-			bool isStunned = false;// enemy&& enemy->GetIsStunned();
+			bool isStunned = enemy->GetStun();
 			if (!isStunned)
 			{
 				SoundManager::Instance().StopBGM();
