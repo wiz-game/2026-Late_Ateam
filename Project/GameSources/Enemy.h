@@ -75,7 +75,7 @@ namespace basecross {
 		std::weak_ptr<GameObject> m_kyuuriObj;	//キュウリオブジェクト
 		bool m_getKyuuri = false;
 		float m_kyuuriRange = 3.0f;	//キュウリに気づく範囲
-		float m_kyuuriWaitTime = 0.0f;//キュウリで気絶している時間
+		float m_kyuuriWaitTime = 30.0f;//キュウリで気絶している時間
 
 		//発見ゲージ関係
 		float m_alertGauge = 0.0f;			//警戒ゲージ
