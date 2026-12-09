@@ -9,13 +9,32 @@
 namespace basecross {
 	void Enemy::InitDrawComp()
 	{
-		m_drawComp = AddComponent<PNTStaticDraw>();
-		m_drawComp->SetMeshResource(L"DEFAULT_CUBE");
-		m_drawComp->SetDiffuse(Col4(1.0f, 0.0f, 0.0f, 1.0f));
+		//m_drawComp = AddComponent<PNTStaticDraw>();
+		//m_drawComp->SetMeshResource(L"DEFAULT_CUBE");
+		//m_drawComp->SetDiffuse(Col4(1.0f, 0.0f, 0.0f, 1.0f));
+
+		//// 影付け
+		//auto shadowComp = AddComponent<Shadowmap>();
+		//shadowComp->SetMeshResource(L"DEFAULT_CUBE");
+
+		auto ptrDraw = AddComponent<PNTDXModelDraw>();
+		ptrDraw->SetMultiMeshResource(L"SamuraiNako_model");
 
 		// 影付け
 		auto shadowComp = AddComponent<Shadowmap>();
-		shadowComp->SetMeshResource(L"DEFAULT_CUBE");
+		shadowComp->SetMultiMeshResource(L"SamuraiNako_model");
+
+		Mat4x4 span;
+		span.affineTransformation(
+			Vec3(0.12f, 0.12f, 0.12f),
+			Vec3(0.0f, 0.0f, 0.0f),
+			Vec3(0.0f, XM_PI, 0.0f),
+			Vec3(0.0f, -0.5f, 0.0f)
+		);
+		ptrDraw->SetMeshToTransformMatrix(span);
+		shadowComp->SetMeshToTransformMatrix(span);        // 影にも同じ補正
+
+
 	}
 
 	void Enemy::InitTransComp()
