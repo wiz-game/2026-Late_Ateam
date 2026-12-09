@@ -731,7 +731,7 @@ namespace basecross {
 
 				//キュウリを見つけたら気絶モードに移行
 				m_getKyuuri = true;
-				m_kyuuriWaitTime = 5.0f;//気絶時間を5秒に設定
+				m_kyuuriWaitTime = 30.0f;//気絶時間を30秒に設定
 				m_state = EnemyState::Kyuuri;
 				return;
 			}
