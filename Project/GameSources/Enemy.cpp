@@ -612,7 +612,7 @@ namespace basecross {
 		//仮の目的地に到着した、または目的地変更時間が来たら新しい目的地を設定
 		if (dist < m_arriveDistance || m_searchChangeTime <= 0.0f || IsBlockedByWall(m_pos, m_wanderTarget))
 		{
-			m_searchChangeTime = 3.0f;//２秒ごとに目的地を変更する
+			m_searchChangeTime = 3.0f;//3秒ごとに目的地を変更する
 			bool found = false;
 
 			for (int tryCount = 0; tryCount < 5; tryCount++)
@@ -669,7 +669,7 @@ namespace basecross {
 			float playerSpeed = m_player.lock()->GetPlayerSpeed();
 
 			//Playerが走っている場合は、Enemyの向きをPlayer方向にする
-			if (playerSpeed > 15.0f)
+			if (playerSpeed > 9.0f)
 			{
 				TurnPlayer(playerPos, App::GetApp()->GetElapsedTime());
 				m_lastPlayerPos = playerPos;//Playerを見失ったときの座標を更新
