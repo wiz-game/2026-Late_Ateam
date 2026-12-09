@@ -46,6 +46,9 @@ namespace basecross
 
 		auto state = enemy->GetState();
 		float gauge = enemy->GetAlertGauge();
+		bool isStun = enemy->GetStun();
+
+		if (isStun)return; //気絶中は表示しない
 
 		if (state == Enemy::EnemyState::Chase || gauge >= 1.0f)
 		{
@@ -63,6 +66,13 @@ namespace basecross
 			//警戒ゲージの値に応じて大きさを変える
 			float scale = 60.0f + gauge * 32.0f;
 			m_transComp->SetScale(Vec3(scale, scale, 1.0f));
+		}
+		else if (state == Enemy::EnemyState::Churu)
+		{
+			//追跡中・発見：「heart」を表示
+			SetDrawActive(true);
+			m_drawComp->SetTextureResource(L"Heart");
+			m_transComp->SetScale(Vec3(30.0f, 30.0f, 1.0f));
 		}
 		else
 		{
