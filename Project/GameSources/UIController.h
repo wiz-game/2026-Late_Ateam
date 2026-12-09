@@ -22,6 +22,9 @@ namespace basecross {
 		wstring TextureKey;
 		wstring EventName;
 
+		Vec2 Scale;
+		Vec2 Position;
+
 		weak_ptr<AnimUI> UI;
 	};
 
@@ -44,14 +47,17 @@ namespace basecross {
 	class MenuSelector : public GameObject
 	{
 	private:
-		vector<MenuButtion> m_buttons;
+		static const Vec2 FRAME_OFFSET;
 
-		int m_selectIndex = 0;
+		constexpr static float FRAME_SIZE_X = 375.0f;
+		constexpr static float FRAME_SIZE_Y = 230.0f;
+
+		vector<MenuButtion> m_buttons;
 
 		shared_ptr<InputManager> m_input;
 		weak_ptr<StaticUI> m_selectFrame;
 
-		static const Vec2 FRAME_OFFSET;
+		int m_selectIndex = 0;
 
 	public:
 		MenuSelector(const shared_ptr<Stage>& stage):
@@ -64,7 +70,9 @@ namespace basecross {
 
 		void AddButton(
 			const wstring& texture,
-			const wstring& evventName
+			const wstring& evventName,
+			const Vec2& scale,
+			const Vec2& position
 		);
 
 		void InitializeMenu();
