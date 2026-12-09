@@ -290,7 +290,7 @@ namespace basecross {
 
 		case EnemyState::Kyuuri:
 			UpdateKyuuri(delta);
-			wss << L"Kyuuri:" << m_kyuuriWaitTime;
+			wss << L"Cucumber:" << m_kyuuriWaitTime;
 
 			break;
 
@@ -802,7 +802,7 @@ namespace basecross {
 	{
 		for (auto obj : GetStage()->GetGameObjectVec())
 		{
-			if (obj->FindTag(L"Kyuuri"))
+			if (obj->FindTag(L"Cucumber"))
 			{
 				Vec3 kyuuriPos = obj->GetComponent<Transform>()->GetPosition();
 				Vec3 toTarget = kyuuriPos - m_pos;
@@ -843,7 +843,7 @@ namespace basecross {
 
 				//現在の向きを保ったまま、上下反転させる
 				float angleY = atan2(m_forward.x, m_forward.z);
-				m_transComp->SetRotation(-XM_PIDIV2, angleY, 0.0f);
+				m_transComp->SetRotation(-XM_PIDIV2 * 1.5f, angleY, 0.0f);
 			}
 
 			//気絶タイマーを減らす
