@@ -21,7 +21,9 @@ namespace basecross {
 		m_startScale(StartScale),
 		m_startPos(StartPos),
 		m_currentScale(StartScale),
-		m_targetScale(StartScale)
+		m_targetScale(StartScale),
+		m_currentPosition(StartPos),
+		m_targetPosition(StartPos)
 	{}
 
 	//初期化
@@ -82,6 +84,47 @@ namespace basecross {
 	}
 
 	void AnimUI::OnUpdate()
+	{
+		PositionLerp();
+		ColorLerp();
+		ScaleLerp();
+		FadeUpdate();
+	}
+	//--------------------------------------
+	// Position
+	//--------------------------------------
+
+	void AnimUI::PositionLerp()
+	{
+		m_currentPosition.x +=
+			(m_targetPosition.x - m_currentPosition.x)
+			* m_positionLerpSpeed;
+
+		m_currentPosition.y +=
+			(m_targetPosition.y - m_currentPosition.y)
+			* m_positionLerpSpeed;
+
+		auto transform = GetComponent<Transform>();
+
+		if (transform)
+		{
+			transform->SetPosition(
+				Vec3(m_currentPosition.x, m_currentPosition.y, DEFAULT_Z_POS
+				)
+			);
+		}
+	}
+
+	void AnimUI::SetTargetPosition(const Vec2& position)
+	{
+		m_targetPosition = position;
+	}
+
+	//--------------------------------------
+	// Color
+	//--------------------------------------
+
+	void AnimUI::ColorLerp()
 	{
 		//==========================
 		// Color Lerp : 色の補間

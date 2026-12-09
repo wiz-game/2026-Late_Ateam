@@ -38,6 +38,10 @@ namespace basecross {
 		float m_fadeTime = 0.0f; // フェード時間
 		float m_fadeDuration = 0.0f; // フェードの持続時間
 		bool m_isFadePlaying = false; // フェード中かどうか
+
+		Vec2 m_currentPosition; // 現在の位置
+		Vec2 m_targetPosition; // 目標の位置
+		float m_positionLerpSpeed = 0.1f; // 位置の補間速度
 	public:
 		// 構築と破棄
 		AnimUI(const shared_ptr<Stage>& StagePtr,
@@ -51,6 +55,13 @@ namespace basecross {
 		virtual void OnCreate() override; // 初期化
 		virtual void OnUpdate() override; // 更新
 		//virtual void OnDraw() override; // 描画
+
+		//=================================================
+		// Position
+		//=================================================
+
+		void PositionLerp();
+		void SetTargetPosition(const Vec2& position);
 
 		//=================================================
 		// Color
@@ -67,7 +78,7 @@ namespace basecross {
 		//=================================================
 		// Scale
 		//=================================================	
-		
+		void ScaleLerp();
 		void SetTargetScale(const Vec2& scale);
 
 		//=================================================

@@ -38,7 +38,7 @@ namespace basecross {
 
 			auto fade = AddGameObject<AnimUI>(L"ScreenOverlay", true, Vec2(1920.0f, 1080.0f), Vec2(0.0f, 0.0f));
 			fade->SetColor(Col4(0.0f, 0.0f, 0.0f, 1.0f));
-			fade->PlayFade(0.0f, 1.0f);
+			fade->PlayFade(0.0f, 1.5f);
 		}
 		catch (...) {
 			throw;
@@ -59,9 +59,8 @@ namespace basecross {
 		AddGameObject<StaticUI>(L"TitleLogo", true, Vec2(550.0f, 350.0f), Vec2(350.0f, 100.0f));
 		
 		auto menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"StartUI", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(350.0f, -100.0f));
-		menu->AddButton(L"ExitUI", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(350.0f, -250.0f));
-
+		menu->AddButton(L"StartUI", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(500.0f, -100.0f), Vec2(350.0f, -100.0f));
+		menu->AddButton(L"ExitUI", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(500.0f, -250.0f), Vec2(350.0f, -250.0f));
 		menu->InitializeMenu();
 
 		//auto Score = Player::DrawStrings();

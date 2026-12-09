@@ -57,8 +57,8 @@ namespace basecross {
 	void GameOverStage::CreateGameOverSprite() {
 		AddGameObject<StaticUI>(L"MissionFail", true, Vec2(800.0f, 350.0f), Vec2(0.0f, 200.0f));
 		auto menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"Retry", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f));
-		menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -250.0f));
+		menu->AddButton(L"Retry", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f), Vec2(0.0f, -100.0f));
+		menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -250.0f), Vec2(0.0f, -250.0f));
 		menu->InitializeMenu();
 	}
 

@@ -23,6 +23,7 @@ namespace basecross {
 		wstring EventName;
 
 		Vec2 Scale;
+		Vec2 StartPos;
 		Vec2 Position;
 
 		weak_ptr<AnimUI> UI;
@@ -72,6 +73,7 @@ namespace basecross {
 			const wstring& texture,
 			const wstring& evventName,
 			const Vec2& scale,
+			const Vec2& StartPos,
 			const Vec2& position
 		);
 
@@ -79,6 +81,7 @@ namespace basecross {
 
 	private:
 		void UpdateSelection();
+		void StartSlideIn();
 	};
 
 }
