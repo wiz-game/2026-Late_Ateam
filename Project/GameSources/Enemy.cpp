@@ -5,6 +5,7 @@
 #include "stdafx.h"
 #include "Enemy.h"
 #include "EnemySight.h"
+#include "EnemyExpression.h"
 
 namespace basecross {
 	void Enemy::InitDrawComp()
@@ -53,7 +54,7 @@ namespace basecross {
 		//プレイヤーの取得
 		m_player = GetStage()->GetSharedGameObject<Player>(L"Player");
 		m_wpManager = GetStage()->GetSharedGameObject<WayPointManager>(L"WayPointManager");
-
+		GetStage()->AddGameObject<EnemyExpression>(GetThis<Enemy>());
 
 		//角度は変わらないためOnCreateで実装
 		float inner = m_EyeAngle * 0.5f; //両眼の端

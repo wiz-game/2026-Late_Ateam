@@ -8,13 +8,15 @@ namespace basecross
 	class EnemyExpression : public GameObject
 	{
 		std::shared_ptr<Transform> m_transComp;
-		std::shared_ptr<PCStaticDraw> m_drawComp;
+		std::shared_ptr<PCTSpriteDraw> m_drawComp;
 		std::weak_ptr<Enemy> m_enemy;
 
 
 	public:
-		EnemyExpression(const std::shared_ptr<Stage>& stage) :
-			GameObject(stage)
+		EnemyExpression(const std::shared_ptr<Stage>& stage,
+			const std::weak_ptr<Enemy> enemy) :
+			GameObject(stage),
+			m_enemy(enemy)
 		{}
 
 		virtual ~EnemyExpression()

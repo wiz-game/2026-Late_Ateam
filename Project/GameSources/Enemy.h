@@ -83,6 +83,7 @@ namespace basecross {
 		float m_outerChergeSpeed = 0.35f;	//単眼視界での上昇速度（約2.8秒で発見）
 		float m_gaugeDecaySpeed = 0.4f;		//見失った後の減少速度（2.5秒で0に戻る）
 
+	public:
 		enum class EnemyState
 		{
 			Patol, // 巡回
@@ -96,7 +97,6 @@ namespace basecross {
 
 		EnemyState m_state = EnemyState::Patol; // 敵キャラクターの状態
 
-	public:
 		Enemy(const std::shared_ptr<Stage>& stage,
 			const Vec3& scale,
 			const Vec3& rot, 
