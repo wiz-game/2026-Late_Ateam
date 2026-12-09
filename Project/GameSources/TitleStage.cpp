@@ -36,6 +36,9 @@ namespace basecross {
 			CreateViewLight();
 			CreateTitleSprite();
 
+			auto fade = AddGameObject<AnimUI>(L"ScreenOverlay", true, Vec2(1920.0f, 1080.0f), Vec2(0.0f, 0.0f));
+			fade->SetColor(Col4(0.0f, 0.0f, 0.0f, 1.0f));
+			fade->PlayFade(0.0f, 1.0f);
 		}
 		catch (...) {
 			throw;

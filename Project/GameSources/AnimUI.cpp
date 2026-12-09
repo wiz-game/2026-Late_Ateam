@@ -90,35 +90,19 @@ namespace basecross {
 		m_color.x += (m_TargetColor.x - m_color.x) * m_colorLerpSpeed;
 		m_color.y += (m_TargetColor.y - m_color.y) * m_colorLerpSpeed;
 		m_color.z += (m_TargetColor.z - m_color.z) * m_colorLerpSpeed;
-		m_color.w += (m_TargetColor.w - m_color.w) * m_colorLerpSpeed;
+		//m_color.w += (m_TargetColor.w - m_color.w) * m_colorLerpSpeed;
 
 		auto draw = GetComponent<PCTSpriteDraw>();
 		if (draw)
 		{
 			draw->SetDiffuse(m_color);
 		}
-
-		//==========================
-		// Scale Lerp : 拡大縮小の補間
-		//==========================
-
-		m_currentScale.x += (m_targetScale.x - m_currentScale.x) * m_scaleLerpSpeed;
-		m_currentScale.y += (m_targetScale.y - m_currentScale.y) * m_scaleLerpSpeed;
-
-		auto transform = GetComponent<Transform>();
-		if (transform)
-		{
-			transform->SetScale(Vec3(m_currentScale.x, m_currentScale.y, DEFAULT_Z_SCALE));
-		}
 	}
 
-	//--------------------------------------
-	// Color
-	//--------------------------------------
 	void AnimUI::SetColor(const Col4& color)
 	{
 		m_color = color;
-		m_targetScale = color;
+		m_TargetColor = color;
 
 		auto draw = GetComponent<PCTSpriteDraw>();
 		if (draw)
@@ -135,6 +119,23 @@ namespace basecross {
 	//--------------------------------------
 	// Scale
 	//--------------------------------------
+
+	void AnimUI::ScaleLerp()
+	{
+		//==========================
+		// Scale Lerp : 拡大縮小の補間
+		//==========================
+
+		m_currentScale.x += (m_targetScale.x - m_currentScale.x) * m_scaleLerpSpeed;
+		m_currentScale.y += (m_targetScale.y - m_currentScale.y) * m_scaleLerpSpeed;
+
+		auto transform = GetComponent<Transform>();
+		if (transform)
+		{
+			transform->SetScale(Vec3(m_currentScale.x, m_currentScale.y, DEFAULT_Z_SCALE));
+		}
+	}
+
 	void AnimUI::SetTargetScale(const Vec2& scale)
 	{
 		m_targetScale = scale;
@@ -169,6 +170,46 @@ namespace basecross {
 			SetTargetScale(
 				m_startScale
 			);
+		}
+	}
+
+	//--------------------------------------
+	// Fade
+	//--------------------------------------
+
+	void AnimUI::PlayFade(float targetAlpha, float duration)
+	{
+		m_fadeStartAlpha = m_color.w;
+		m_fadeTargetAlpha = targetAlpha;
+		m_fadeDuration = duration;
+		m_fadeTime = 0.0f;
+		m_isFadePlaying = true;
+	}
+
+	void AnimUI::FadeUpdate()
+	{
+		if (m_isFadePlaying)
+		{
+			m_fadeTime += App::GetApp()->GetElapsedTime();
+
+			float rate = min(m_fadeTime / m_fadeDuration, 1.0f);
+
+			m_color.w = 
+				m_fadeStartAlpha + 
+				(m_fadeTargetAlpha - m_fadeStartAlpha) 
+				* rate;
+
+			auto draw = GetComponent<PCTSpriteDraw>();
+
+			if (draw)
+			{
+				draw->SetDiffuse(m_color);
+			}
+
+			if (rate >= 1.0f)
+			{
+				m_isFadePlaying = false;
+			}
 		}
 	}
 }

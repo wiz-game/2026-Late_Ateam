@@ -33,6 +33,11 @@ namespace basecross {
 		float m_colorLerpSpeed = 0.1f; // 色の補間速度
 		float m_scaleLerpSpeed = 0.1f; // スケールの補間速度
 
+		float m_fadeStartAlpha = 0.0f; // フェード開始時のアルファ値
+		float m_fadeTargetAlpha = 0.0f; // フェード目標のアルファ値
+		float m_fadeTime = 0.0f; // フェード時間
+		float m_fadeDuration = 0.0f; // フェードの持続時間
+		bool m_isFadePlaying = false; // フェード中かどうか
 	public:
 		// 構築と破棄
 		AnimUI(const shared_ptr<Stage>& StagePtr,
@@ -50,6 +55,7 @@ namespace basecross {
 		//=================================================
 		// Color
 		//=================================================
+		void ColorLerp();
 		void SetColor(const Col4& color);
 		void SetTargetColor(const Col4& color);
 
@@ -81,6 +87,12 @@ namespace basecross {
 		float m_UVMin = 0.0f; // UVの最小値	
 		float m_UVMax = 1.0f; // UVの最大値
 
+		//=================================================
+		//Fade
+		//=================================================
+	
+		void PlayFade(float targetAlpha, float duration);
+		void FadeUpdate();
 	};
 
 }
