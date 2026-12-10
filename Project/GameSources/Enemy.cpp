@@ -424,7 +424,11 @@ namespace basecross {
 			m_velocityY -= 9.8f * delta;
 		}
 
-		if (isJump && m_isGround)
+		if (m_stun && isJump && m_isGround)
+		{
+			m_velocityY = 20.0f;
+		}
+		else if (isJump && m_isGround)
 		{
 			m_velocityY = 7.5f;
 		}
