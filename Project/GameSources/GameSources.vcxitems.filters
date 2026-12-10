@@ -54,57 +54,316 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)WinMain.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="$(MSBuildThisFileDirectory)ActionCamera.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)ActionCamPos.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)ActionCamPosData.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Andon.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)AnimUI.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Arrow.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)CameraState.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Character.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)CharacterController.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Churu.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)ClearObject.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)ClearStage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Cucumber.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)DXModel.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)DXModelResource.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)EditObjectRegistry.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Editor.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)EditorCamera.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Enemy.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)EnemyExpression.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)EnemySight.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Floor.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)GameObjectForEdit.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)GameOverStage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)GameStage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Ground.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)InvisibleWall.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)JoltLayers.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)JoltManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)JoltRigidBody.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)JoltStatic.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Koban.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)LoadMedia.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)MainCamera.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Player.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Project.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)ProjectBehavior.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)RayHitCheck.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Scene.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)SelectStage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Shouji.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)SkyBox.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)SoundManager.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)UIController.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)StageLoader.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)StaticUI.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)TitleStage.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Tourou.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Wall.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)WayPoint.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)WayPointManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.h">
+      <Filter>BaseCrossComponent\DXModel</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)DXModel.h">
+      <Filter>BaseCrossComponent\DXModel</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)DXModelResource.h">
+      <Filter>BaseCrossComponent\DXModel</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Player.h">
+      <Filter>Objects\Player</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)GameStage.h">
+      <Filter>Stages\GameStage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)TitleStage.h">
+      <Filter>Stages\TitleStage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Project.h">
+      <Filter>Project</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Scene.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)ProjectBehavior.h">
+      <Filter>Input</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Character.h">
+      <Filter>Objects\DefaultObject</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)EditorCamera.h">
+      <Filter>Objects\Cameras\EditorCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Arrow.h">
+      <Filter>Editors\Arrow</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Editor.h">
+      <Filter>Editors\Editor</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)RayHitCheck.h">
+      <Filter>Editors\RayHitCheck</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)MainCamera.h">
+      <Filter>Objects\Cameras\MainCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Ground.h">
+      <Filter>Objects\Ground</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)CameraState.h">
+      <Filter>StateMachines\CameraState</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)GameObjectForEdit.h">
+      <Filter>Editors\GameObjectForEdit</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)StageLoader.h">
+      <Filter>Editors\StageLoader</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)SelectStage.h">
+      <Filter>Editors\SelectStage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)EditObjectRegistry.h">
+      <Filter>Editors\EditObjectRegistry</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Wall.h">
+      <Filter>Objects\Wall</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Koban.h">
+      <Filter>Objects\Koban</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)GameOverStage.h">
+      <Filter>Stages\GameOverStage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)ClearStage.h">
+      <Filter>Stages\ClearStage</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Enemy.h">
+      <Filter>Objects\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)ActionCamera.h">
+      <Filter>Action\ActionCamera</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)ActionCamPos.h">
+      <Filter>Action\ActionCamPos</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)ClearObject.h">
+      <Filter>Objects\ClearObject</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)SkyBox.h">
+      <Filter>Objects\SkyBox</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)LoadMedia.h">
+      <Filter>LoadMedia</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)ActionCamPosData.h">
+      <Filter>Action\ActionCamPosData</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Floor.h">
+      <Filter>Objects\Floor</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)InvisibleWall.h">
+      <Filter>Objects\InvisibleWall</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Shouji.h">
+      <Filter>Objects\Shouji</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Andon.h">
+      <Filter>Objects\Andon</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Tourou.h">
+      <Filter>Objects\Tourou</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)WayPointManager.h">
+      <Filter>Managers\WayPointManager</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)WayPoint.h">
+      <Filter>Objects\WayPoint</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)UIController.h">
+      <Filter>UI\UIController</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)StaticUI.h">
+      <Filter>UI\StaticUI</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)AnimUI.h">
+      <Filter>UI\AnimUI</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)CharacterController.h">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)JoltLayers.h">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)JoltManager.h">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)JoltRigidBody.h">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)JoltStatic.h">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltStatic</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)SoundManager.h">
+      <Filter>Managers\SoundManager</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Churu.h">
+      <Filter>Objects\Item\Churu</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)EnemySight.h">
+      <Filter>Objects\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Cucumber.h">
+      <Filter>Objects\Cucumber</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)EnemyExpression.h">
+      <Filter>Objects\Enemy</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.cpp">
+      <Filter>BaseCrossComponent\DXModel</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)DXModel.cpp">
+      <Filter>BaseCrossComponent\DXModel</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)DXModelResource.cpp">
+      <Filter>BaseCrossComponent\DXModel</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Player.cpp">
+      <Filter>Objects\Player</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)GameStage.cpp">
+      <Filter>Stages\GameStage</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)TitleStage.cpp">
+      <Filter>Stages\TitleStage</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Scene.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)ProjectBehavior.cpp">
+      <Filter>Input</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)WinMain.cpp">
+      <Filter>BaseCrossComponent\WinMain</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Character.cpp">
+      <Filter>Objects\DefaultObject</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)EditorCamera.cpp">
+      <Filter>Objects\Cameras\EditorCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Arrow.cpp">
+      <Filter>Editors\Arrow</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Editor.cpp">
+      <Filter>Editors\Editor</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)RayHitCheck.cpp">
+      <Filter>Editors\RayHitCheck</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)MainCamera.cpp">
+      <Filter>Objects\Cameras\MainCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Ground.cpp">
+      <Filter>Objects\Ground</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)CameraState.cpp">
+      <Filter>StateMachines\CameraState</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)GameObjectForEdit.cpp">
+      <Filter>Editors\GameObjectForEdit</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)StageLoader.cpp">
+      <Filter>Editors\StageLoader</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)SelectStage.cpp">
+      <Filter>Editors\SelectStage</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)EditObjectRegistry.cpp">
+      <Filter>Editors\EditObjectRegistry</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Wall.cpp">
+      <Filter>Objects\Wall</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Koban.cpp">
+      <Filter>Objects\Koban</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)GameOverStage.cpp">
+      <Filter>Stages\GameOverStage</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)ClearStage.cpp">
+      <Filter>Stages\ClearStage</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Enemy.cpp">
+      <Filter>Objects\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)ActionCamera.cpp">
+      <Filter>Action\ActionCamera</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)ActionCamPos.cpp">
+      <Filter>Action\ActionCamPos</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)ClearObject.cpp">
+      <Filter>Objects\ClearObject</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)SkyBox.cpp">
+      <Filter>Objects\SkyBox</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)LoadMedia.cpp">
+      <Filter>LoadMedia</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)ActionCamPosData.cpp">
+      <Filter>Action\ActionCamPosData</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Floor.cpp">
+      <Filter>Objects\Floor</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)InvisibleWall.cpp">
+      <Filter>Objects\InvisibleWall</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Shouji.cpp">
+      <Filter>Objects\Shouji</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Andon.cpp">
+      <Filter>Objects\Andon</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Tourou.cpp">
+      <Filter>Objects\Tourou</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)WayPointManager.cpp">
+      <Filter>Managers\WayPointManager</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)WayPoint.cpp">
+      <Filter>Objects\WayPoint</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)UIController.cpp">
+      <Filter>UI\UIController</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)StaticUI.cpp">
+      <Filter>UI\StaticUI</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)AnimUI.cpp">
+      <Filter>UI\AnimUI</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)CharacterController.cpp">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)JoltManager.cpp">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)JoltRigidBody.cpp">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltBase</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)JoltStatic.cpp">
+      <Filter>BaseCrossComponent\JoltPhysics\JoltStatic</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)SoundManager.cpp">
+      <Filter>Managers\SoundManager</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Churu.cpp">
+      <Filter>Objects\Item\Churu</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)EnemySight.cpp">
+      <Filter>Objects\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Cucumber.cpp">
+      <Filter>Objects\Cucumber</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)EnemyExpression.cpp">
+      <Filter>Objects\Enemy</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
