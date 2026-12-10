@@ -48,7 +48,7 @@ namespace basecross {
 		// 初期位置の初期化
 		m_spawnPos = m_pos;
 
-		auto ptrColl = AddComponent<CollisionObb>();
+		m_collComp = AddComponent<CollisionObb>();
 		//ptrColl->SetDrawActive(true);
 
 		//プレイヤーの取得
@@ -856,10 +856,13 @@ namespace basecross {
 			else if (m_kyuuriWaitTime > KYUURI_STUN_DURATION - KYUURI_JUMP_TIME)
 			{
 				m_wantJump = true;	//驚いてジャンプする
+				m_startEffect = true;	//エフェクト再生
 
 				//現在の向きを保ったまま、上下反転させる
 				float angleY = atan2(m_forward.x, m_forward.z);
 				m_transComp->SetRotation(-XM_PIDIV2 * 1.5f, angleY, 0.0f);
+
+				m_collComp->AddExcludeCollisionTag(L"Enemy");//Enemyとの衝突を無効化
 			}
 
 			//気絶タイマーを減らす
@@ -869,8 +872,11 @@ namespace basecross {
 			if (m_kyuuriWaitTime <= 0.0f)
 			{
 				m_stun = false;
+				m_startEffect = false;
 				m_kyuuriObj.reset();
 				ApplyRotation();//上下反転を元に戻す
+
+				m_collComp->RemoveExcludeCollisionTag(L"Enemy");//Enemyとの衝突を有効化
 
 				SetNextWayPoint();
 				m_state = EnemyState::Patol;
@@ -1024,6 +1030,7 @@ namespace basecross {
 				m_isGround = true;
 			}
 		}
+
 	}
 
 	void Enemy::OnCollisionExit(shared_ptr<GameObject>& Other)
