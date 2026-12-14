@@ -28,9 +28,11 @@ namespace basecross {
 
 	void Player::OnUpdate()
 	{
+		// サイレントキルできる敵を探す
+		UpdateSilentKillTarget();
+
 		//プレイヤーの動き
 		NormalMove();
-
 
 		// アイテムのクールタイムを減らす
 		m_itemCoolTime = (std::max)(m_itemCoolTime - App::GetApp()->GetElapsedTime(), 0.0f);
@@ -39,6 +41,16 @@ namespace basecross {
 		if (GetIsItemPressed())
 		{
 			UseItem();
+		}
+
+		// サイレントキル(選択肢が出ているときだけ)
+		if (GetCanSilentKill() && GetIsSilentKillPressed())
+		{
+			auto target = m_silentKillTarget.lock();
+			if (target)
+			{
+				PlaceCucumber(target);
+			}
 		}
 	}
 
@@ -66,8 +78,13 @@ namespace basecross {
 
 		if (Other->FindTag(L"Enemy"))
 		{
-			SoundManager::Instance().StopBGM();
-			PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameOverStage");
+			auto enemy = dynamic_pointer_cast<Enemy>(Other);
+			bool isStunned = enemy->GetStun();
+			if (!isStunned)
+			{
+				SoundManager::Instance().StopBGM();
+				PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameOverStage");
+			}
 		}
 	}
 
@@ -87,14 +104,16 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_A || key.m_bPressedKeyTbl[VK_SPACE]);
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_A) || key.m_bPressedKeyTbl[VK_SPACE];
 	}
 
 	// Drawコンポーネントの初期化
 	void Player::InitDrawComp()
 	{
-		auto ptrDraw = AddComponent<PNTDXModelDraw>();
-		ptrDraw->SetMultiMeshResource(L"Player_NinjaCat");
+		m_ptrDraw = AddComponent<PNTDXModelDraw>();
+		m_ptrDraw->SetMultiMeshResource(L"Player_NinjaCat");
+		m_ptrDraw->AddAnimation(L"Ninjaneko_wait", 0, 30, true);
+		m_ptrDraw->ChangeCurrentAnimation(L"Ninjaneko_wait");
 
 		// 影付け
 		auto shadowComp = AddComponent<Shadowmap>();
@@ -107,7 +126,7 @@ namespace basecross {
 		mR.rotation(q);
 		span *= mT;
 		span *= mR;
-		ptrDraw->SetMeshToTransformMatrix(span);
+		m_ptrDraw->SetMeshToTransformMatrix(span);
 		shadowComp->SetMeshToTransformMatrix(span);        // 影にも同じ補正
 
 	}
@@ -159,7 +178,13 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0 || key.m_bPressedKeyTbl['E'];
+		bool isPadY = (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0;
+		if (GetCanSilentKill())
+		{
+			isPadY = false;
+		}
+
+		return isPadY || key.m_bPressedKeyTbl['E'];
 	}
 
 	// 選んでいるアイテムを使う
@@ -191,13 +216,13 @@ namespace basecross {
 	// チュールを投げる
 	bool Player::ThrowChuru()
 	{
-		// 世界から無くなったチュール(床の外に落ちて消えたものなど)を、記録から外す
+		// 消えたチュールを記録から外す
 		m_thrownChurus.erase(
 			std::remove_if(m_thrownChurus.begin(), m_thrownChurus.end(),
 				[](const std::weak_ptr<Churu>& churu) { return churu.expired(); }),
 			m_thrownChurus.end());
 
-		// 上限に達していたら、いちばん古いチュールを消して場所を空ける
+		// 上限に達していたらいちばん古いチュールを消して場所を空ける
 		while ((int)m_thrownChurus.size() >= MAX_CHURU)
 		{
 			if (auto oldest = m_thrownChurus.front().lock())
@@ -207,13 +232,13 @@ namespace basecross {
 			m_thrownChurus.pop_front();
 		}
 
-		// プレイヤーの向き(移動する向きと同じ。m_angleYは体の軸の向きなので、前向きは符号が逆になる)
+		// プレイヤーの向き
 		Vec3 forward(-sinf(m_angleY), 0.0f, -cosf(m_angleY));
 
 		const Vec3 churuScale(0.3f);
 		float churuRadius = churuScale.x * 0.5f;
 
-		// 手元(前方やや上)から投げ出す。手元までの間に壁があれば、その手前から出す(壁に埋まらないように)
+		// 手元から投げ出す。手元までの間に壁があれば、その手前から出す
 		Vec3 center = m_transComp->GetPosition();
 		Vec3 offset = forward * 0.8f + Vec3(0.0f, 0.2f, 0.0f);
 		float offsetLength = offset.length();
@@ -242,6 +267,105 @@ namespace basecross {
 
 		// 途中で何かに当たったら影の中
 		return dis < rayLength;
+	}
+
+
+	// 敵がチュールに夢中か
+	bool Player::GetIsEnemyDistracted(const std::shared_ptr<Enemy>& enemy) const
+	{
+		return enemy->GetChuru();
+	}
+
+	// サイレントキルできる敵(チュールに夢中で、近くにいる敵)を探す
+	void Player::UpdateSilentKillTarget()
+	{
+		m_silentKillTarget.reset();
+
+		// キュウリが残っている間は、新しく置けない
+		if (!m_cucumber.expired())
+		{
+			return;
+		}
+
+		Vec3 playerPos = m_transComp->GetPosition();
+		std::shared_ptr<Enemy> nearest;
+		float nearestDis = SILENT_KILL_RANGE;
+
+		for (auto& obj : GetStage()->GetGameObjectVec())
+		{
+			if (!obj->FindTag(L"Enemy"))
+			{
+				continue;
+			}
+
+			auto enemy = dynamic_pointer_cast<Enemy>(obj);
+			if (!enemy || !GetIsEnemyDistracted(enemy))
+			{
+				continue;
+			}
+
+			Vec3 diff = enemy->GetComponent<Transform>()->GetPosition() - playerPos;
+			diff.y = 0.0f;
+			float dis = diff.length();
+			if (dis <= nearestDis)
+			{
+				nearestDis = dis;
+				nearest = enemy;
+			}
+		}
+
+		m_silentKillTarget = nearest;
+	}
+
+	// サイレントキルの操作がされたか(パッド:A / キーボード:F)
+	bool Player::GetIsSilentKillPressed()
+	{
+		auto& app = App::GetApp();
+		auto pad = app->GetInputDevice().GetControlerVec()[0];
+		auto key = app->GetInputDevice().GetKeyState();
+
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0 || key.m_bPressedKeyTbl['F'];
+	}
+
+	// 敵の後ろにキュウリを置く
+	bool Player::PlaceCucumber(const std::shared_ptr<Enemy>& enemy)
+	{
+		const Vec3 cucumberScale(0.5f, 0.5f, 0.5f);
+		float radius = cucumberScale.x * 0.5f;
+
+		// 敵の向いている方向(Transformの向き)と反対 = 後ろ
+		Vec3 forward = enemy->GetComponent<Transform>()->GetForward();
+		forward.y = 0.0f;
+		if (forward.length() < 0.01f)
+		{
+			return false;
+		}
+		Vec3 backDir = forward.normalize() * -1.0f;
+
+		// 敵の真後ろへ。壁があれば、その手前まで
+		Vec3 enemyPos = enemy->GetComponent<Transform>()->GetPosition();
+		float backDis = JoltStatic::GetSphereCastDistance(enemyPos, backDir, CUCUMBER_BEHIND_DISTANCE, radius);
+		if (backDis < CUCUMBER_MIN_DISTANCE)
+		{
+			return false; // 後ろがほとんど壁で置けない
+		}
+		Vec3 backPos = enemyPos + backDir * backDis;
+
+		// 床の高さに合わせる(少し上から真下へ)
+		const float castUp = -0.5f;
+		const float castDown = 3.0f;
+		Vec3 start = backPos + Vec3(0.0f, castUp, 0.0f);
+		float downDis = JoltStatic::GetSphereCastDistance(start, Vec3(0.0f, -1.0f, 0.0f), castDown, radius);
+		if (downDis >= castDown)
+		{
+			return false; // 後ろに床が無い
+		}
+		Vec3 pos = start + Vec3(0.0f, -downDis, 0.0f);
+
+		float yaw = atan2f(forward.x, forward.z);
+		auto cucumber = GetStage()->AddGameObject<Cucumber>(cucumberScale, Vec3(0.0f, yaw, 0.0f), pos);
+		m_cucumber = cucumber;
+		return true;
 	}
 
 	//入力された移動操作のベクトルを返す関数
@@ -363,7 +487,7 @@ namespace basecross {
 			m_velocityY = 0.0f;
 		}
 
-		// 接地しているか
+		// 地面に触れているか
 		m_isGround = m_controller->GetIsOnGround();
 		if (m_isGround)
 		{
@@ -381,13 +505,13 @@ namespace basecross {
 			m_angleY = atan2f(-(inputVec.x * sinf(m_cameraAngleY) + inputVec.z * cosf(m_cameraAngleY)), (inputVec.x * cosf(m_cameraAngleY) - inputVec.z * sinf(m_cameraAngleY))) - XM_PIDIV2;
 		}
 
-		// Jolt側で壁・床にぶつかりながら動かす(結果の位置はTransformに入る)
+		// Jolt側で壁・床にぶつかりながら動かす
 		Vec3 prevPos = m_transComp->GetPosition();
 		m_controller->SetLinearVelocity(Vec3(m_velocityXZ.x, m_velocityY, m_velocityXZ.z));
 		m_controller->SetAngleY(m_angleY);
 		m_controller->Move(delta);
 
-		// 頭を天井にぶつけたら上昇をやめる(止めないと天井に張り付いたまま上昇速度が残る)
+		// ジャンプの上昇制限処理
 		Vec3 movedPos = m_transComp->GetPosition();
 		if (m_velocityY > 0.0f && (movedPos.y - prevPos.y) < m_velocityY * delta * 0.5f)
 		{
@@ -402,7 +526,7 @@ namespace basecross {
 	// プレイヤーのアップデートを一時的に止める処理
 	void Player::SetPlayerUpdateActive(bool isActive)
 	{
-		SetUpdateActive(isActive); // GameObject標準の関数を呼び出す
+		SetUpdateActive(isActive);
 	}
 }
 //end basecross

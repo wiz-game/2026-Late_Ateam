@@ -79,7 +79,7 @@ namespace basecross {
 
 			// ビューとライトの作成
 			SoundManager::Instance().StopBGM();
-			SoundManager::Instance().PlayBGM(L"BGM_GameStage");
+			SoundManager::Instance().PlayBGM(L"BGM_GameStage_01");
 			CreateViewLight();
 			AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(300.0f, 150.0f), Vec2(500.0f, -300.0f));
 			AddGameObject<AnimUI>(L"MissionListFraem", true, Vec2(150.0f, 40.0f), Vec2(-460.0f, 300.0f));
@@ -178,11 +178,13 @@ namespace basecross {
 			{
 				playMove->SetPlayerUpdateActive(false);
 				m_view->SetCamera(m_actionCamera);
+				m_isActionCamera = true;
 			}
 			else
 			{
 				playMove->SetPlayerUpdateActive(true);
 				m_view->SetCamera(m_camera);
+				m_isActionCamera = false;
 			}
 		}
 

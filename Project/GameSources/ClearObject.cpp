@@ -18,14 +18,14 @@ namespace basecross {
 		ptrTransform->SetRotation(m_Rotation);
 		ptrTransform->SetPosition(m_Position);
 
-		auto ptrDraw = AddComponent<PNTStaticDraw>();
-		ptrDraw->SetMeshResource(L"DEFAULT_CUBE");
+		auto ptrDraw = AddComponent<PNTStaticModelDraw>();
+		ptrDraw->SetMeshResource(L"Stairs");
 
 		auto ptrColl = AddComponent<CollisionObb>();
 		ptrColl->SetFixed(true);
 
-		ptrDraw->SetEmissive(Col4(1.0f, 0.0f, 1.0f, 1.0f));
-		ptrDraw->SetBlendState(BlendState::Additive);
+		//ptrDraw->SetEmissive(Col4(1.0f, 0.0f, 1.0f, 1.0f));
+		//ptrDraw->SetBlendState(BlendState::Additive);
 	}
 
 }

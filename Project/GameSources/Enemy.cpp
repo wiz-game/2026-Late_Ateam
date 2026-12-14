@@ -5,17 +5,27 @@
 #include "stdafx.h"
 #include "Enemy.h"
 #include "EnemySight.h"
+#include "EnemyExpression.h"
 
 namespace basecross {
 	void Enemy::InitDrawComp()
 	{
-		m_drawComp = AddComponent<PNTStaticDraw>();
-		m_drawComp->SetMeshResource(L"DEFAULT_CUBE");
-		m_drawComp->SetDiffuse(Col4(1.0f, 0.0f, 0.0f, 1.0f));
+		auto ptrDraw = AddComponent<PNTDXModelDraw>();
+		ptrDraw->SetMultiMeshResource(L"SamuraiNako_model");
 
 		// 影付け
 		auto shadowComp = AddComponent<Shadowmap>();
-		shadowComp->SetMeshResource(L"DEFAULT_CUBE");
+		shadowComp->SetMultiMeshResource(L"SamuraiNako_model");
+
+		Mat4x4 span;
+		span.affineTransformation(
+			Vec3(0.12f, 0.12f, 0.12f),
+			Vec3(0.0f, 0.0f, 0.0f),
+			Vec3(0.0f, XM_PI, 0.0f),
+			Vec3(0.0f, -0.5f, 0.0f)
+		);
+		ptrDraw->SetMeshToTransformMatrix(span);
+		shadowComp->SetMeshToTransformMatrix(span);        // 影にも同じ補正
 	}
 
 	void Enemy::InitTransComp()
@@ -38,13 +48,13 @@ namespace basecross {
 		// 初期位置の初期化
 		m_spawnPos = m_pos;
 
-		auto ptrColl = AddComponent<CollisionObb>();
-		ptrColl->SetDrawActive(true);
+		m_collComp = AddComponent<CollisionObb>();
+		//ptrColl->SetDrawActive(true);
 
 		//プレイヤーの取得
 		m_player = GetStage()->GetSharedGameObject<Player>(L"Player");
 		m_wpManager = GetStage()->GetSharedGameObject<WayPointManager>(L"WayPointManager");
-
+		GetStage()->AddGameObject<EnemyExpression>(GetThis<Enemy>());
 
 		//角度は変わらないためOnCreateで実装
 		float inner = m_EyeAngle * 0.5f; //両眼の端
@@ -54,7 +64,7 @@ namespace basecross {
 		m_innerCos = cosf(XMConvertToRadians(inner));
 		m_outerCos = cosf(XMConvertToRadians(outer));
 
-		GetStage()->AddGameObject<EnemySight>(GetThis<Enemy>(), m_EyeAngle, m_AlertEyeAngle);
+		//GetStage()->AddGameObject<EnemySight>(GetThis<Enemy>(), m_EyeAngle, m_AlertEyeAngle);
 	}
 
 	void Enemy::OnUpdate()
@@ -94,33 +104,76 @@ namespace basecross {
 			m_EyeRenge = 20.0f;
 		}
 
+
+		//視界判定を先に取得
+		bool inInnerSight = IsPlayerInSight(playerPos);	//両眼視界
+		bool inOuterSight = AlertEye(playerPos);		//単眼視界
+
+		//距離による発見速度の補正（近いほど早く気づく：0.5倍～1.5倍）
+		float dist = (playerPos - m_pos).length();
+		float distRate = std::clamp(1.5f - (dist / m_EyeRenge), 0.5f, 1.5f);
+
+		//警戒ゲージの増減(ChaseとCatch以外の時)
+		if (m_state != EnemyState::Chase && m_state != EnemyState::Catch)
+		{
+			if (inInnerSight)
+			{
+				//両眼視界：じわじわゲージ上昇
+				m_alertGauge += m_innerChargeSpeed * distRate * delta;
+			}
+			else if (inOuterSight)
+			{
+				//単眼視界：ゆっくりゲージ上昇
+				m_alertGauge += m_outerChergeSpeed * distRate * delta;
+			}
+			else
+			{
+				//視界外：少しずつゲージ減少
+				m_alertGauge -= m_gaugeDecaySpeed * delta;
+			}
+
+			m_alertGauge = std::clamp(m_alertGauge, 0.0f, 1.0f);
+		}
+
+		auto gameStage = std::dynamic_pointer_cast<GameStage>(GetStage());
+		bool isActionCamera = false;
+		if (gameStage)
+		{
+			isActionCamera = gameStage->GetIsActionCamera();
+		}
+
 		switch (m_state)
 		{
 		case EnemyState::Patol:
 			UpdatePatol(delta);//巡回
 
-			wss << L"Patl";
-			//両眼視界に入っていたら捕獲モード
-			if (IsPlayerInSight(playerPos))
+			wss << L"Patl Gauge:" << m_alertGauge;
+			
+			if (!isActionCamera)
 			{
-				m_state = EnemyState::Chase;
-			}
-			//チュールを見つけたらチュールへ向かう
-			else if (FindChuru())
-			{
-				m_state = EnemyState::Churu;
-			}
-			//単眼視界に入っていたら警戒モード
-			else if (AlertEye(playerPos))
-			{
-				m_state = EnemyState::Alert;
-			}
-			else if (HearPlayer(playerPos))//聴覚でPlayerを見つけたら捜索モードに移行
-			{
-				m_state = EnemyState::Search;
-				m_searchTime = 10.0f;
-				m_searchChangeTime = 2.0f;
-				m_wanderTarget = playerPos;//最初の目的地は「最後に見た位置」に設定
+				//両眼視界に入っていたら捕獲モード
+				if (m_alertGauge >= 1.0f)
+				{
+					m_state = EnemyState::Chase;
+				}
+				//チュールを見つけたらチュールへ向かう
+				else if (FindChuru())
+				{
+					m_state = EnemyState::Churu;
+				}
+				//単眼視界に入っていたら警戒モード
+				else if (m_alertGauge > 0.3f)
+				{
+					m_lastPlayerPos = playerPos;
+					m_state = EnemyState::Alert;
+				}
+				else if (HearPlayer(playerPos))//聴覚でPlayerを見つけたら捜索モードに移行
+				{
+					m_state = EnemyState::Search;
+					m_searchTime = 10.0f;
+					m_searchChangeTime = 2.0f;
+					m_wanderTarget = playerPos;//最初の目的地は「最後に見た位置」に設定
+				}
 			}
 			else
 			{
@@ -129,8 +182,8 @@ namespace basecross {
 			break;
 
 		case EnemyState::Alert:
-			wss << L"Alert";
-			if (IsPlayerInSight(playerPos))
+			wss << L"Alert Gauge:" << m_alertGauge;
+			if (m_alertGauge >= 1.0f)
 			{
 				m_state = EnemyState::Chase;
 			}
@@ -139,15 +192,15 @@ namespace basecross {
 			{
 				m_state = EnemyState::Churu;
 			}
-			else if (AlertEye(playerPos))
+			//両眼または単眼に見えている間は、立ち止まってゆっくりPlayerの方を向く
+			else if (inInnerSight || inOuterSight)
 			{
-				//単眼視界に入っていたらEnemyの向きをPlayer方向にする
 				TurnPlayer(playerPos, delta);
 				m_lastPlayerPos = playerPos;//Playerを見失ったときの座標を更新
 			}
-			else
+			//途中で物陰に隠れて見失った場合
+			else if(m_alertGauge <= 0.0f)
 			{
-				//-SetNextWayPoint();//一番近いウェイポイントを探して設定する
 				//見失ったら捜索モードに移行
 				m_state = EnemyState::Search;
 				m_searchTime = 10.0f;
@@ -236,19 +289,26 @@ namespace basecross {
 			//両眼視界に入っていたら捕獲モード
 			if (IsPlayerInSight(playerPos))
 			{
-				m_GetChuru = false;
+				m_getChuru = false;	
 				m_churuWaitTime = 0.0f;
 				m_state = EnemyState::Chase;
 			}
 			//単眼視界に入っていたら警戒モード
 			else if (AlertEye(playerPos))
 			{
-				m_GetChuru = false;
+				m_getChuru = false;
 				m_churuWaitTime = 0.0f;
 				m_state = EnemyState::Alert;
 			}
 
 			break;
+
+		case EnemyState::Kyuuri:
+			UpdateKyuuri(delta);
+			wss << L"Cucumber:" << m_kyuuriWaitTime;
+
+			break;
+
 
 		case EnemyState::Catch:
 			break;
@@ -364,7 +424,11 @@ namespace basecross {
 			m_velocityY -= 9.8f * delta;
 		}
 
-		if (isJump && m_isGround)
+		if (m_stun && isJump && m_isGround)
+		{
+			m_velocityY = 20.0f;
+		}
+		else if (isJump && m_isGround)
 		{
 			m_velocityY = 7.5f;
 		}
@@ -583,7 +647,7 @@ namespace basecross {
 		//仮の目的地に到着した、または目的地変更時間が来たら新しい目的地を設定
 		if (dist < m_arriveDistance || m_searchChangeTime <= 0.0f || IsBlockedByWall(m_pos, m_wanderTarget))
 		{
-			m_searchChangeTime = 3.0f;//２秒ごとに目的地を変更する
+			m_searchChangeTime = 3.0f;//3秒ごとに目的地を変更する
 			bool found = false;
 
 			for (int tryCount = 0; tryCount < 5; tryCount++)
@@ -640,7 +704,7 @@ namespace basecross {
 			float playerSpeed = m_player.lock()->GetPlayerSpeed();
 
 			//Playerが走っている場合は、Enemyの向きをPlayer方向にする
-			if (playerSpeed > 15.0f)
+			if (playerSpeed > 9.0f)
 			{
 				TurnPlayer(playerPos, App::GetApp()->GetElapsedTime());
 				m_lastPlayerPos = playerPos;//Playerを見失ったときの座標を更新
@@ -661,7 +725,8 @@ namespace basecross {
 				Vec3 toTarget = churuPos - m_pos;
 				float dist = toTarget.length();
 
-				if (dist < m_churuRange)
+				//チュールが範囲内にあり、壁に遮られていなければチュールに反応する
+				if (dist < m_churuRange && !IsBlockedByWall(m_pos, churuPos))
 				{
 					m_churuObj = obj;
 					return true;
@@ -676,12 +741,26 @@ namespace basecross {
 	void Enemy::UpdateChuru(float delta)
 	{
 		//到着して待機中の処理
-		if (m_GetChuru)
+		if (m_getChuru)
 		{
+			//チュールを食べた後、範囲内にキュウリがあればそちらの方向を向く
+			if (FindKyuuri())
+			{
+				m_getChuru = false;
+				m_churuWaitTime = 0.0f;
+
+				//キュウリを見つけたら気絶モードに移行
+				m_stun = true;
+				m_kyuuriWaitTime = KYUURI_STUN_DURATION;//気絶時間を設定
+				m_state = EnemyState::Kyuuri;
+				return;
+			}
+
+			//チュールを食べた後、範囲内にキュウリがなければ一定時間待機して巡回に戻る
 			m_churuWaitTime -= delta;
 			if (m_churuWaitTime <= 0.0f)
 			{
-				m_GetChuru = false;
+				m_getChuru = false;
 
 				SetNextWayPoint();
 				m_state = EnemyState::Patol;
@@ -729,15 +808,87 @@ namespace basecross {
 		{
 			//到着したらチュールの方向を向く
 			TurnPlayer(churuPos, delta);
-			GetStage()->RemoveGameObject<GameObject>(Churu);
+			GetStage()->RemoveGameObject<GameObject>(Churu);//チュールを消す
 			m_churuObj.reset();
 
 			//消去フラグと停止タイマーをセット
-			m_GetChuru = true;
+			m_getChuru = true;
 			m_churuWaitTime = 3.0f;
 		}
-
 	}
+
+	//範囲内のキュウリを探す
+	bool Enemy::FindKyuuri()
+	{
+		for (auto obj : GetStage()->GetGameObjectVec())
+		{
+			if (obj->FindTag(L"Cucumber"))
+			{
+				Vec3 kyuuriPos = obj->GetComponent<Transform>()->GetPosition();
+				Vec3 toTarget = kyuuriPos - m_pos;
+				toTarget.y = 0.0f;
+				float dist = toTarget.length();
+
+				if (dist < m_kyuuriRange && dist > 0.001f)
+				{
+					toTarget.normalize();
+					float dot = toTarget.dot(m_forward);
+
+					//正面から見て、ある程度後ろにあるキュウリを見つけたら気絶する
+					if (dot < -0.3f && !IsBlockedByWall(m_pos, kyuuriPos))
+					{
+						m_kyuuriObj = obj;
+						return true;
+					}
+				}
+			}
+		}
+		return  false;
+	}
+
+	//気絶している処理
+	void Enemy::UpdateKyuuri(float delta)
+	{
+		if (m_stun)
+		{
+			auto  kyuuri = m_kyuuriObj.lock();
+			if (kyuuri && m_kyuuriWaitTime > KYUURI_STUN_DURATION - KYUURI_TURN_TIME)
+			{
+				Vec3 kyuuriPos = kyuuri->GetComponent<Transform>()->GetPosition();
+				TurnPlayer(kyuuriPos, delta * 6.0f);//素早く振り向く
+			}
+			else if (m_kyuuriWaitTime > KYUURI_STUN_DURATION - KYUURI_JUMP_TIME)
+			{
+				m_wantJump = true;	//驚いてジャンプする
+				m_startEffect = true;	//エフェクト再生
+
+				//現在の向きを保ったまま、上下反転させる
+				float angleY = atan2(m_forward.x, m_forward.z);
+				m_transComp->SetRotation(-XM_PIDIV2 * 1.5f, angleY, 0.0f);
+
+				m_collComp->AddExcludeCollisionTag(L"Enemy");//Enemyとの衝突を無効化
+			}
+
+			//気絶タイマーを減らす
+			m_kyuuriWaitTime -= delta;
+
+			//気絶時間が終わったら巡回モードに戻る
+			if (m_kyuuriWaitTime <= 0.0f)
+			{
+				m_stun = false;
+				m_startEffect = false;
+				m_kyuuriObj.reset();
+				ApplyRotation();//上下反転を元に戻す
+
+				m_collComp->RemoveExcludeCollisionTag(L"Enemy");//Enemyとの衝突を有効化
+
+				SetNextWayPoint();
+				m_state = EnemyState::Patol;
+			}
+			return;
+		}
+	}
+
 
 
 	//壁に遮られているか判定
@@ -883,6 +1034,7 @@ namespace basecross {
 				m_isGround = true;
 			}
 		}
+
 	}
 
 	void Enemy::OnCollisionExit(shared_ptr<GameObject>& Other)

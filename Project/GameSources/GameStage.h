@@ -28,6 +28,8 @@ namespace basecross {
 		void CreatePlayer(); //プレイヤーの作成
 		void LoadStage();
 
+		bool m_isActionCamera = false; // アクションカメラを使っているかどうか
+
 	public:
 		//構築と破棄
 		GameStage() :Stage(){}
@@ -42,6 +44,8 @@ namespace basecross {
 
 		// 動かない物のJoltボディを、いまのステージ上のオブジェクトから作り直す
 		void RebuildStatic();
+
+		bool GetIsActionCamera() const { return m_isActionCamera; } // アクションカメラを使っているかどうかのゲッター関数
 	};
 }
 //end basecross

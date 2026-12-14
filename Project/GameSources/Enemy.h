@@ -13,6 +13,7 @@ namespace basecross {
 	{
 		std::shared_ptr<Transform> m_transComp; // トランスフォームはよく使うのでメンバにしておく
 		std::shared_ptr<PNTStaticDraw> m_drawComp; // ドローコンポーネント
+		std::shared_ptr<CollisionObb> m_collComp; // 衝突判定用のコンポーネント
 		std::weak_ptr<Player> m_player;	//Player
 		std::weak_ptr<WayPointManager> m_wpManager;	//WayPointManager
 
@@ -68,11 +69,27 @@ namespace basecross {
 		//チュール関係
 		std::weak_ptr<GameObject> m_churuObj;	//チュールオブジェクト
 		float m_churuRange = 20.0f;				//チュールに気づく範囲
-		bool m_GetChuru = false;
+		bool m_getChuru = false;
 		float m_churuWaitTime = 0.0f;
 
-		//発見ゲージ関係
+		//キュウリ関係
+		std::weak_ptr<GameObject> m_kyuuriObj;	//キュウリオブジェクト
+		bool m_stun = false;
+		bool m_startEffect = false;
+		float m_kyuuriRange = 3.0f;	//キュウリに気づく範囲
+		float m_kyuuriWaitTime = 0.0f;//キュウリで気絶している時間
 
+		static constexpr float KYUURI_STUN_DURATION = 30.0f; //キュウリで気絶している時間
+		static constexpr float KYUURI_TURN_TIME = 0.3f; //キュウリを見つけたときに振り向く時間
+		static constexpr float KYUURI_JUMP_TIME = 0.5f; //キュウリを見つけたときにジャンプ＆倒れるまでの時間
+
+		//発見ゲージ関係
+		float m_alertGauge = 0.0f;			//警戒ゲージ
+		float m_innerChargeSpeed = 0.8f;	//両眼視界での上昇速度（1.0 / 0.8）
+		float m_outerChergeSpeed = 0.35f;	//単眼視界での上昇速度（約2.8秒で発見）
+		float m_gaugeDecaySpeed = 0.4f;		//見失った後の減少速度（2.5秒で0に戻る）
+
+	public:
 		enum class EnemyState
 		{
 			Patol, // 巡回
@@ -80,12 +97,12 @@ namespace basecross {
 			Chase, // 追跡
 			Search, // 捜索
 			Churu,	//チュールにつられている状態
+			Kyuuri,	//キュウリで気絶している状態
 			Catch, // 捕獲
 		};
 
 		EnemyState m_state = EnemyState::Patol; // 敵キャラクターの状態
 
-	public:
 		Enemy(const std::shared_ptr<Stage>& stage,
 			const Vec3& scale,
 			const Vec3& rot, 
@@ -127,6 +144,11 @@ namespace basecross {
 		bool FindChuru();				//範囲内のチュールを探す
 		void UpdateChuru(float delta);	//チュールへ向かう更新処理
 
+		//キュウリ関係の関数
+		bool FindKyuuri();				//範囲内のキュウリを探す
+		void UpdateKyuuri(float delta);	//気絶している処理
+		bool GetStun() const { return m_stun; }	//気絶しているかどうかのゲッター関数
+		bool GetEffect() const { return m_startEffect; }	//気絶しているかどうかのゲッター関数
 
 		// エディター接続関係
 		void ResetToSpawn();               // 置いた位置・向きに戻す(エディターに入るとき)
@@ -155,9 +177,15 @@ namespace basecross {
 			return m_state;
 		}
 
+		//チュールをゲットしたかどうかのゲッター関数
 		bool GetChuru()const
 		{
-			return m_GetChuru;
+			return m_getChuru;
+		}
+
+		float GetAlertGauge() const
+		{
+			return m_alertGauge;
 		}
 
 		// 当たり判定
