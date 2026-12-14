@@ -83,6 +83,13 @@ namespace basecross {
 		draw->SetDiffuse(m_color);
 	}
 
+	bool AnimUI::IsMoving() const
+	{
+		float distanceX = abs(m_targetPosition.x - m_currentPosition.x);
+		float distanceY = abs(m_targetPosition.y - m_currentPosition.y);
+		return distanceX > 1.0f || distanceY > 1.0f;
+	}
+
 	void AnimUI::OnUpdate()
 	{
 		PositionLerp();

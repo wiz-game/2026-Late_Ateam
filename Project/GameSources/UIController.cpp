@@ -73,12 +73,42 @@ namespace basecross {
 
 	void MenuSelector::InitializeMenu()
 	{
-		StartSlideIn();
 		UpdateSelection();
+	}
+
+	void MenuSelector::PlaySlideIn()
+	{
+		StartSlideIn();
+	}
+
+	void MenuSelector::RefreshSelection()
+	{
+		UpdateSelection();
+	}
+
+
+	void MenuSelector::SetInputEnabled(bool enable)
+	{
+		m_inputEnabled = enable;
+	}
+
+	bool MenuSelector::IsDecided() const
+	{
+		return m_isDecided;
+	}
+
+	const std::wstring& MenuSelector::GetDecidedEventName() const
+	{
+		return m_decisionEvent;
 	}
 
 	void MenuSelector::OnUpdate()
 	{
+		if (!m_inputEnabled)
+		{
+			return;
+		}
+
 		if (m_buttons.empty())
 		{
 			return;
@@ -107,15 +137,30 @@ namespace basecross {
 
 		if (m_input->Chack(MenuInput::Decision))
 		{
-			auto scene = App::GetApp()->GetScene<Scene>();
 
-			PostEvent(
-				0.0f,
-				GetThis<ObjectInterface>(),
-				scene,
-				m_buttons[m_selectIndex].EventName
-			);
+			m_decisionEvent = m_buttons[m_selectIndex].EventName;
+			m_isDecided = true;
+			m_inputEnabled = false;
+
+			auto scene = App::GetApp()->GetScene<Scene>();
 		}
+	}
+
+	bool MenuSelector::IsAnimationFinisehed() const
+	{
+		for (auto& button : m_buttons)
+		{
+			auto ui = button.UI.lock();
+			if (!ui)
+			{
+				continue;
+			}
+			if (ui->IsMoving())
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	void MenuSelector::StartSlideIn()
@@ -156,11 +201,11 @@ namespace basecross {
 		}
 
 		auto frame = m_selectFrame.lock();
-		frame->SetDrawLayer(1);
 		if (!frame)	
 		{
 			return;
 		}
+		frame->SetDrawLayer(1);
 
 		auto target = m_buttons[m_selectIndex].UI.lock();
 
@@ -188,6 +233,12 @@ namespace basecross {
 				i == static_cast<size_t>(m_selectIndex)
 			);
 		}
+	}
+
+	void MenuSelector::ClearDecisionFlag()
+	{
+		m_isDecided = false;
+		m_decisionEvent.clear();
 	}
 }
 //end basecross

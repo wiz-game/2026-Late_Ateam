@@ -36,9 +36,11 @@ namespace basecross {
 			CreateViewLight();
 			CreateTitleSprite();
 
-			auto fade = AddGameObject<AnimUI>(L"ScreenOverlay", true, Vec2(1920.0f, 1080.0f), Vec2(0.0f, 0.0f));
-			fade->SetColor(Col4(0.0f, 0.0f, 0.0f, 1.0f));
-			fade->PlayFade(0.0f, 1.5f);
+			m_fadeScreen = AddGameObject<AnimUI>(L"ScreenOverlay", true, Vec2(1920.0f, 1080.0f), Vec2(0.0f, 0.0f));
+			m_fadeScreen->SetColor(Col4(0.0f, 0.0f, 0.0f, 1.0f));
+			m_fadeScreen->PlayFade(0.0f, 1.5f);
+
+			m_state = TitleState::FadeOut;
 		}
 		catch (...) {
 			throw;
@@ -50,7 +52,55 @@ namespace basecross {
 		auto& app = App::GetApp();
 		auto scene = app->GetScene<Scene>();
 
-		auto pad = app->GetInputDevice().GetControlerVec()[0];
+		switch (m_state)
+		{
+		case TitleState::FadeOut:
+			if (!m_fadeScreen->IsFadePlaying())
+			{
+				m_menu->PlaySlideIn();
+				m_state = TitleState::SlideIn;
+			}
+			break;
+		case TitleState::SlideIn:
+			if (m_menu->IsAnimationFinisehed())
+			{
+				m_menu->RefreshSelection();
+				m_menu->SetInputEnabled(true);
+				m_state = TitleState::WailInput;
+			}
+			break;
+		case TitleState::WailInput:
+			if (m_menu->IsDecided())
+			{
+				m_menu->SetInputEnabled(false);
+				m_fadeScreen->PlayFade(1.0f, 1.5f);
+				m_state = TitleState::FadeIn;
+			}
+			break;
+		case TitleState::FadeIn:
+			if (!m_fadeScreen->IsFadePlaying())
+			{
+				m_state = TitleState::SceneChange;
+			}
+			break;
+
+		case TitleState::SceneChange:
+			{
+				PostEvent(
+					0.0f,
+					GetThis<ObjectInterface>(),
+					scene,
+					m_menu->GetDecidedEventName()
+				);
+
+				m_state = TitleState::Completed;
+				break;
+			}
+
+		case TitleState::Completed:
+			break;
+			
+		}
 
 	}
 
@@ -58,10 +108,12 @@ namespace basecross {
 		AddGameObject<StaticUI>(L"TitleBuak", true, Vec2(1300.0f, 800.0f), Vec2(0.0f, 0.0f));
 		AddGameObject<StaticUI>(L"TitleLogo", true, Vec2(550.0f, 350.0f), Vec2(350.0f, 100.0f));
 		
-		auto menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"StartUI", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(500.0f, -100.0f), Vec2(350.0f, -100.0f));
-		menu->AddButton(L"ExitUI", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(500.0f, -250.0f), Vec2(350.0f, -250.0f));
-		menu->InitializeMenu();
+		m_menu = AddGameObject<MenuSelector>();
+
+		m_menu->AddButton(L"StartUI", L"ToGameStage", Vec2(150.0f, 45.0f), Vec2(1000.0f, -100.0f), Vec2(350.0f, -100.0f));
+		m_menu->AddButton(L"ExitUI", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(1000.0f, -250.0f), Vec2(350.0f, -250.0f));
+		m_menu->InitializeMenu();
+		m_menu->SetInputEnabled(false);
 
 		//auto Score = Player::DrawStrings();
 	}

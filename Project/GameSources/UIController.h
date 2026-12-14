@@ -47,6 +47,8 @@ namespace basecross {
 
 	class MenuSelector : public GameObject
 	{
+		bool m_inputEnabled = false;
+		bool m_isDecided = false;
 	private:
 		static const Vec2 FRAME_OFFSET;
 
@@ -57,7 +59,7 @@ namespace basecross {
 
 		shared_ptr<InputManager> m_input;
 		weak_ptr<StaticUI> m_selectFrame;
-
+		std::wstring m_decisionEvent;
 		int m_selectIndex = 0;
 
 	public:
@@ -78,6 +80,15 @@ namespace basecross {
 		);
 
 		void InitializeMenu();
+		void SetInputEnabled(bool enble);
+		void ClearDecisionFlag();
+		void PlaySlideIn();
+		void RefreshSelection();
+
+		bool IsAnimationFinisehed() const;
+		bool IsDecided() const;
+
+		const std::wstring& GetDecidedEventName() const;
 
 	private:
 		void UpdateSelection();

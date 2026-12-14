@@ -56,6 +56,8 @@ namespace basecross {
 		virtual void OnUpdate() override; // 更新
 		//virtual void OnDraw() override; // 描画
 
+		bool IsMoving() const;
+
 		//=================================================
 		// Position
 		//=================================================
@@ -104,6 +106,11 @@ namespace basecross {
 	
 		void PlayFade(float targetAlpha, float duration);
 		void FadeUpdate();
+
+		bool IsFadePlaying() const
+		{
+			return m_isFadePlaying;
+		}
 	};
 
 }
