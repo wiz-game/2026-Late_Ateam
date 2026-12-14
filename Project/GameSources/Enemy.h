@@ -13,6 +13,7 @@ namespace basecross {
 	{
 		std::shared_ptr<Transform> m_transComp; // トランスフォームはよく使うのでメンバにしておく
 		std::shared_ptr<PNTStaticDraw> m_drawComp; // ドローコンポーネント
+		std::shared_ptr<CollisionObb> m_collComp; // 衝突判定用のコンポーネント
 		std::weak_ptr<Player> m_player;	//Player
 		std::weak_ptr<WayPointManager> m_wpManager;	//WayPointManager
 
@@ -74,6 +75,7 @@ namespace basecross {
 		//キュウリ関係
 		std::weak_ptr<GameObject> m_kyuuriObj;	//キュウリオブジェクト
 		bool m_stun = false;
+		bool m_startEffect = false;
 		float m_kyuuriRange = 3.0f;	//キュウリに気づく範囲
 		float m_kyuuriWaitTime = 0.0f;//キュウリで気絶している時間
 
@@ -146,6 +148,7 @@ namespace basecross {
 		bool FindKyuuri();				//範囲内のキュウリを探す
 		void UpdateKyuuri(float delta);	//気絶している処理
 		bool GetStun() const { return m_stun; }	//気絶しているかどうかのゲッター関数
+		bool GetEffect() const { return m_startEffect; }	//気絶しているかどうかのゲッター関数
 
 		// エディター接続関係
 		void ResetToSpawn();               // 置いた位置・向きに戻す(エディターに入るとき)
