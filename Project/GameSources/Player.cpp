@@ -104,13 +104,7 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		bool isPadA = (pad.wPressedButtons & XINPUT_GAMEPAD_A) != 0;
-		if (GetCanSilentKill())
-		{
-			isPadA = false;
-		}
-
-		return isPadA || key.m_bPressedKeyTbl[VK_SPACE];
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_A) || key.m_bPressedKeyTbl[VK_SPACE];
 	}
 
 	// Drawコンポーネントの初期化
@@ -184,7 +178,13 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0 || key.m_bPressedKeyTbl['E'];
+		bool isPadY = (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0;
+		if (GetCanSilentKill())
+		{
+			isPadY = false;
+		}
+
+		return isPadY || key.m_bPressedKeyTbl['E'];
 	}
 
 	// 選んでいるアイテムを使う
@@ -271,7 +271,6 @@ namespace basecross {
 
 
 	// 敵がチュールに夢中か
-	// (いまは「チュールの場所に着いて食べている間」だけ。Enemy側にチュール状態を返す関数ができたら、ここだけ差し替える)
 	bool Player::GetIsEnemyDistracted(const std::shared_ptr<Enemy>& enemy) const
 	{
 		return enemy->GetChuru();
@@ -325,10 +324,10 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_A) != 0 || key.m_bPressedKeyTbl['F'];
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0 || key.m_bPressedKeyTbl['F'];
 	}
 
-	// 敵の後ろにキュウリを置く(置けたらtrue)
+	// 敵の後ろにキュウリを置く
 	bool Player::PlaceCucumber(const std::shared_ptr<Enemy>& enemy)
 	{
 		const Vec3 cucumberScale(0.5f, 0.5f, 0.5f);
