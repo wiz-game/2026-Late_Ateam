@@ -52,6 +52,7 @@ namespace basecross {
 				PlaceCucumber(target);
 			}
 		}
+		m_ptrDraw->UpdateAnimation(App::GetApp()->GetElapsedTime());
 	}
 
 
@@ -73,6 +74,36 @@ namespace basecross {
 				SoundManager::Instance().StopBGM();
 				PostEvent(0.0f, GetThis<Player>(), scene, L"ToClearStage");
 				m_canClear = false;
+			}
+		}
+
+		if (Other->FindTag(L"Staires"))
+		{
+			// 二重に切り替えない
+			if (!m_isChangingStage)
+			{
+				int nowStage = scene->GetLoadStageNumber();
+				int nextStage = scene->GetLoadStageNumber() + 1;
+				int prevStage = scene->GetLoadStageNumber() - 1;
+
+				if (scene->GetLoadStageNumber() == 2)
+				{
+					if (GetIsStageFileExist(nextStage))
+					{
+						m_isChangingStage = true;
+						scene->SetLoadStageNumber(nextStage);
+						PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameStage");
+					}
+				}
+				else if (scene->GetLoadStageNumber() == 3)
+				{
+					if (GetIsStageFileExist(prevStage))
+					{
+						m_isChangingStage = true;
+						scene->SetLoadStageNumber(prevStage);
+						PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameStage");
+					}
+				}
 			}
 		}
 
@@ -111,7 +142,7 @@ namespace basecross {
 	void Player::InitDrawComp()
 	{
 		m_ptrDraw = AddComponent<PNTDXModelDraw>();
-		m_ptrDraw->SetMultiMeshResource(L"Player_NinjaCat");
+		m_ptrDraw->SetMultiMeshResource(L"Ninjaneko_wait");
 		m_ptrDraw->AddAnimation(L"Ninjaneko_wait", 0, 30, true);
 		m_ptrDraw->ChangeCurrentAnimation(L"Ninjaneko_wait");
 
@@ -366,6 +397,14 @@ namespace basecross {
 		auto cucumber = GetStage()->AddGameObject<Cucumber>(cucumberScale, Vec3(0.0f, yaw, 0.0f), pos);
 		m_cucumber = cucumber;
 		return true;
+	}
+
+	// 指定した番号のステージファイルがあるか
+	bool Player::GetIsStageFileExist(int stageNumber)
+	{
+		auto path = App::GetApp()->GetDataDirWString() + L"Stages\\stage_" + to_wstring(stageNumber) + L".stg";
+		ifstream ifs(path, std::ios::binary);
+		return !ifs.fail();
 	}
 
 	//入力された移動操作のベクトルを返す関数

@@ -32,6 +32,8 @@
 #include "Tourou.h"
 #include "Churu.h"
 #include "Cucumber.h"
+#include "Staires.h"
+#include "BlackObject.h"
 
 // •¨—ƒGƒ“ƒWƒ“
 #include "JoltStatic.h"

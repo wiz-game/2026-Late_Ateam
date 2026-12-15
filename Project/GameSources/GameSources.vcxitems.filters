@@ -172,6 +172,12 @@
     <Filter Include="UI\UIController">
       <UniqueIdentifier>{a1b2c3d4-0057-4000-8000-000000000057}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Objects\Stires">
+      <UniqueIdentifier>{baee7ac4-d407-49a9-8bef-e33ea67f6aee}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Objects\BlackObject">
+      <UniqueIdentifier>{540f953b-aee9-42c7-b103-e71ea80dad53}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.h">
@@ -330,6 +336,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)EnemyExpression.h">
       <Filter>Objects\Enemy</Filter>
     </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Staires.h">
+      <Filter>Objects\Stires</Filter>
+    </ClInclude>
+    <ClInclude Include="$(MSBuildThisFileDirectory)BlackObject.h">
+      <Filter>Objects\BlackObject</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)PNTDXModelDraw.cpp">
@@ -484,6 +496,12 @@
     </ClCompile>
     <ClCompile Include="$(MSBuildThisFileDirectory)EnemyExpression.cpp">
       <Filter>Objects\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Staires.cpp">
+      <Filter>Objects\Stires</Filter>
+    </ClCompile>
+    <ClCompile Include="$(MSBuildThisFileDirectory)BlackObject.cpp">
+      <Filter>Objects\BlackObject</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>
