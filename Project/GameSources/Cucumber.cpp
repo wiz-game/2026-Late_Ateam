@@ -1,4 +1,4 @@
-/*!
+﻿/*!
 @file Cucumber.cpp
 @brief キュウリ実体
 */
