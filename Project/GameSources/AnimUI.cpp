@@ -31,7 +31,7 @@ namespace basecross {
 	{
 		AddTag(L"UI");
 
-		vector<VertexPositionColorTexture> vertices =
+		m_vertex =
 		{
 			{
 				VertexPositionColorTexture(
@@ -77,10 +77,10 @@ namespace basecross {
 		transform->SetPosition(Vec3(m_startPos.x, m_startPos.y, DEFAULT_Z_POS));
 		transform->SetRotation(Vec3(0.0f));
 
-		auto draw = AddComponent<PCTSpriteDraw>(vertices, indices);
-		draw->SetSamplerState(SamplerState::LinearClamp);
-		draw->SetTextureResource(m_textureKey);
-		draw->SetDiffuse(m_color);
+		m_draw = AddComponent<PCTSpriteDraw>(m_vertex, indices);
+		m_draw->SetSamplerState(SamplerState::LinearClamp);
+		m_draw->SetTextureResource(m_textureKey);
+		m_draw->SetDiffuse(m_color);
 	}
 
 	bool AnimUI::IsMoving() const
@@ -220,6 +220,31 @@ namespace basecross {
 			SetTargetScale(
 				m_startScale
 			);
+		}
+	}
+
+	void AnimUI::SetGuideState(bool canSilentKill)
+	{
+		// 描画する画像の上下を切り替える
+		float vMin = canSilentKill ? 0.5f : 0.0f;
+		float vMax = canSilentKill ? 1.0f : 0.5f;
+
+		// 左上
+		m_vertex[0].textureCoordinate = Vec2(0.0f, vMin);
+
+		// 右上
+		m_vertex[1].textureCoordinate = Vec2(1.0f, vMin);
+
+		// 左下
+		m_vertex[2].textureCoordinate = Vec2(0.0f, vMax);
+
+		// 右下
+		m_vertex[3].textureCoordinate = Vec2(1.0f, vMax);
+
+		// 頂点情報を描画に反映
+		if (m_draw)
+		{
+			m_draw->UpdateVertices(m_vertex);
 		}
 	}
 
