@@ -85,6 +85,9 @@ namespace basecross {
         // 選択中のグループにWayPointを追加する
         void AddWayPoint();
 
+        // マウスカーソルの表示を切り替える
+        void SetCursorVisible(bool isVisible); 
+
     public:
         Editor(const shared_ptr<Stage>& stage)
             : GameObject(stage),
@@ -99,6 +102,7 @@ namespace basecross {
 
         virtual void OnCreate() override;
         virtual void OnUpdate() override;
+        virtual void OnDestroy() override;
 
         // Emissive変更
         void SetObjectEmissive(const shared_ptr<GameObject>& obj, const Col4& col, bool saveOld);

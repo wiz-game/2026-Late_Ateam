@@ -26,6 +26,8 @@ namespace basecross {
 			mark->AddComponent<PCTStaticDraw>()->SetMeshResource(L"DEFAULT_SPHERE");
 			mark->SetDrawActive(false);
 		}
+
+				SetCursorVisible(false);
 	}
 
 	void Editor::OnUpdate()
@@ -77,6 +79,7 @@ namespace basecross {
 			{
 				// エディターモードに変更しカメラをエディターに追従させる
 				m_isEditorMode = true;
+				SetCursorVisible(true);
 				mainCamera->SetTargetObject(GetThis<GameObject>());
 				mainCamera->GetStateMachine()->ChangeState(EditorCameraState::Instance());
 
@@ -100,6 +103,7 @@ namespace basecross {
 			{
 				// 通常の状態に戻し、カメラのターゲットをプレイヤーに戻す
 				m_isEditorMode = false;
+				SetCursorVisible(false);
 				//選択されていたオブジェクトのリセット
 				ResetPickUpObject();
 				mainCamera->SetTargetObject(player);
@@ -307,6 +311,12 @@ namespace basecross {
 			}
 		}
 
+	}
+
+	// ステージが切り替わるときは、カーソルを元に戻す
+	void Editor::OnDestroy()
+	{
+		SetCursorVisible(true);
 	}
 
 	void Editor::SaveBinaryFile(const wstring& filename)
@@ -961,5 +971,18 @@ namespace basecross {
 		wp->SetDrawActive(true);
 	}
 
+	// マウスカーソルの表示を切り替える
+	void Editor::SetCursorVisible(bool isVisible)
+	{
+		// ShowCursorは呼んだ回数を数えているので、目的の状態になるまで繰り返す
+		if (isVisible)
+		{
+			while (ShowCursor(TRUE) < 0);
+		}
+		else
+		{
+			while (ShowCursor(FALSE) >= 0);
+		}
+	}
 }
 //end basecross

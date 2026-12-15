@@ -28,6 +28,7 @@ namespace basecross{
 		REGISTER(Shouji, 4, L"障子");
 		REGISTER(Andon, 5, L"行燈");
 		REGISTER(Tourou, 6, L"灯籠");
+		REGISTER(BlackObject, 9, L"黒い背景用オブジェクト");
 		REGISTER(InvisibleWall, 10, L"見えない壁");
 
 		// ギミック系オブジェクト
@@ -36,6 +37,7 @@ namespace basecross{
 		REGISTER(ActionCamPos, 13, L"俯瞰視点カメラ");
 		REGISTER(Enemy, 14, L"敵");
 		REGISTER(WayPoint, 15, L"エネミー巡回地点");
+		REGISTER(Staires, 16, L"階段(ステージ移動用)");
 	}
 
 	void Scene::OnCreate(){
