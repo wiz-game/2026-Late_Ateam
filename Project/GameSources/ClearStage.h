@@ -13,6 +13,9 @@ namespace basecross {
 	//--------------------------------------------------------------------------------------
 	class ClearStage : public Stage
 	{
+		shared_ptr<MenuSelector> m_menu;
+		bool m_sceneChanging = false;
+
 		void CreateViewLight(); //ビューの作成
 
 		void CreateClearSprite();
