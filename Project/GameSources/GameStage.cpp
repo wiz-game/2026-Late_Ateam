@@ -82,7 +82,7 @@ namespace basecross {
 			SoundManager::Instance().PlayBGM(L"BGM_GameStage_01");
 			CreateViewLight();
 			AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(300.0f, 165.0f), Vec2(500.0f, -300.0f));
-			AddGameObject<AnimUI>(L"MissionListFraem", true, Vec2(150.0f, 40.0f), Vec2(-460.0f, 300.0f));
+			AddGameObject<StaticUI>(L"MissionListFraem", true, Vec2(250.0f, 50.0f), Vec2(-460.0f, 300.0f));
 			m_yButtonUI = AddGameObject<AnimUI>(L"YButtanGuide", true, Vec2(150.0f, 40.0f), Vec2(500.0f, -175.0f));
 			m_yButtonUI->SetGuideState(false);
 	//----<Editor>------------------------------------------------------------------------------
