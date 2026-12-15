@@ -9,6 +9,7 @@
 #include "JoltStatic.h"
 #include "ActionCamera.h"
 #include "ActionCamPos.h"
+#include "AnimUI.h"
 
 namespace basecross {
 
@@ -23,6 +24,9 @@ namespace basecross {
 		std::shared_ptr<SingleView> m_view;
 		std::shared_ptr<MainCamera> m_camera; // カメラの取得
 		std::shared_ptr<ActionCamera> m_actionCamera; // アクションカメラの取得
+		
+		shared_ptr<AnimUI> m_yButtonUI;
+		weak_ptr<Player> m_player;
 
 		void CreateViewLight(); //ビューの作成
 		void CreatePlayer(); //プレイヤーの作成

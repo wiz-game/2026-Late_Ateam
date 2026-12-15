@@ -15,6 +15,8 @@ namespace basecross {
 	
 	class GameOverStage : public Stage
 	{
+		shared_ptr<MenuSelector> m_menu;
+
 		void CreateViewLight(); //ビューの作成
 
 		void CreateGameOverSprite();
@@ -24,7 +26,7 @@ namespace basecross {
 		float m_TotalTime;
 		//選択されているかどうか
 		bool m_Selected;
-
+		bool m_sceneChanging = false;
 		//スプライトのweak_ptrの配列
 		vector<weak_ptr<Sprite>> m_SpVec;
 		//選択がチェンジされた

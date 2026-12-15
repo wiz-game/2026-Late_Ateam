@@ -14,6 +14,10 @@ namespace basecross {
 	//--------------------------------------------------------------------------------------
 	class AnimUI : public GameObject
 	{
+		vector<VertexPositionColorTexture> m_vertex;
+		std:: shared_ptr<PCTSpriteDraw> m_draw;
+		std::shared_ptr<Transform> m_transComp;
+
 		static constexpr float DEFAULT_Z_POS = 0.0f; // デフォルトのZ位置
 		static constexpr float DEFAULT_Z_SCALE = 1.0f; // デフォルトのZスケール
 
@@ -93,6 +97,7 @@ namespace basecross {
 			return m_isSelected;
 		}
 	
+		void SetGuideState(bool canSilentKill);
 		//=================================================
 		// UV
 		//=================================================

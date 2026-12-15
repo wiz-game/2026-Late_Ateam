@@ -39,6 +39,7 @@ namespace basecross {
 			m_fadeScreen = AddGameObject<AnimUI>(L"ScreenOverlay", true, Vec2(1920.0f, 1080.0f), Vec2(0.0f, 0.0f));
 			m_fadeScreen->SetColor(Col4(0.0f, 0.0f, 0.0f, 1.0f));
 			m_fadeScreen->PlayFade(0.0f, 1.5f);
+			m_fadeScreen->SetDrawLayer(5);
 
 			m_state = TitleState::FadeOut;
 		}
