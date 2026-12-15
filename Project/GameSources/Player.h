@@ -15,6 +15,12 @@ namespace basecross {
 	class Enemy;
 	class Cucumber;
 
+	enum class PlayerAnim
+	{
+		Wait,
+		Walk,
+	};
+
 	// 使えるアイテムの種類
 	enum class ItemType
 	{
@@ -70,6 +76,9 @@ namespace basecross {
 		void InitDrawComp(); // Drawコンポーネントの初期化
 		void InitTransComp(); // Transformコンポーネントの初期化
 		void InitController(); // Jolt側のキャラクターコントローラーの初期化
+
+		bool m_isChangingStage = false; // ステージの切り替え中か(二重に切り替えない)
+		bool GetIsStageFileExist(int stageNumber);
 
 	//----基本動作(WASD)-------------------------------------------------------
 

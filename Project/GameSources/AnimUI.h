@@ -33,6 +33,15 @@ namespace basecross {
 		float m_colorLerpSpeed = 0.1f; // 色の補間速度
 		float m_scaleLerpSpeed = 0.1f; // スケールの補間速度
 
+		float m_fadeStartAlpha = 0.0f; // フェード開始時のアルファ値
+		float m_fadeTargetAlpha = 0.0f; // フェード目標のアルファ値
+		float m_fadeTime = 0.0f; // フェード時間
+		float m_fadeDuration = 0.0f; // フェードの持続時間
+		bool m_isFadePlaying = false; // フェード中かどうか
+
+		Vec2 m_currentPosition; // 現在の位置
+		Vec2 m_targetPosition; // 目標の位置
+		float m_positionLerpSpeed = 0.1f; // 位置の補間速度
 	public:
 		// 構築と破棄
 		AnimUI(const shared_ptr<Stage>& StagePtr,
@@ -47,9 +56,19 @@ namespace basecross {
 		virtual void OnUpdate() override; // 更新
 		//virtual void OnDraw() override; // 描画
 
+		bool IsMoving() const;
+
+		//=================================================
+		// Position
+		//=================================================
+
+		void PositionLerp();
+		void SetTargetPosition(const Vec2& position);
+
 		//=================================================
 		// Color
 		//=================================================
+		void ColorLerp();
 		void SetColor(const Col4& color);
 		void SetTargetColor(const Col4& color);
 
@@ -61,7 +80,7 @@ namespace basecross {
 		//=================================================
 		// Scale
 		//=================================================	
-		
+		void ScaleLerp();
 		void SetTargetScale(const Vec2& scale);
 
 		//=================================================
@@ -81,6 +100,17 @@ namespace basecross {
 		float m_UVMin = 0.0f; // UVの最小値	
 		float m_UVMax = 1.0f; // UVの最大値
 
+		//=================================================
+		//Fade
+		//=================================================
+	
+		void PlayFade(float targetAlpha, float duration);
+		void FadeUpdate();
+
+		bool IsFadePlaying() const
+		{
+			return m_isFadePlaying;
+		}
 	};
 
 }

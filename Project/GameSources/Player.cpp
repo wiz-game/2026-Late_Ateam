@@ -52,6 +52,7 @@ namespace basecross {
 				PlaceCucumber(target);
 			}
 		}
+		m_ptrDraw->UpdateAnimation(App::GetApp()->GetElapsedTime());
 	}
 
 
@@ -73,6 +74,36 @@ namespace basecross {
 				SoundManager::Instance().StopBGM();
 				PostEvent(0.0f, GetThis<Player>(), scene, L"ToClearStage");
 				m_canClear = false;
+			}
+		}
+
+		if (Other->FindTag(L"Staires"))
+		{
+			// 二重に切り替えない
+			if (!m_isChangingStage)
+			{
+				int nowStage = scene->GetLoadStageNumber();
+				int nextStage = scene->GetLoadStageNumber() + 1;
+				int prevStage = scene->GetLoadStageNumber() - 1;
+
+				if (scene->GetLoadStageNumber() == 2)
+				{
+					if (GetIsStageFileExist(nextStage))
+					{
+						m_isChangingStage = true;
+						scene->SetLoadStageNumber(nextStage);
+						PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameStage");
+					}
+				}
+				else if (scene->GetLoadStageNumber() == 3)
+				{
+					if (GetIsStageFileExist(prevStage))
+					{
+						m_isChangingStage = true;
+						scene->SetLoadStageNumber(prevStage);
+						PostEvent(0.0f, GetThis<Player>(), scene, L"ToGameStage");
+					}
+				}
 			}
 		}
 
@@ -104,20 +135,14 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		bool isPadA = (pad.wPressedButtons & XINPUT_GAMEPAD_A) != 0;
-		if (GetCanSilentKill())
-		{
-			isPadA = false;
-		}
-
-		return isPadA || key.m_bPressedKeyTbl[VK_SPACE];
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_A) || key.m_bPressedKeyTbl[VK_SPACE];
 	}
 
 	// Drawコンポーネントの初期化
 	void Player::InitDrawComp()
 	{
 		m_ptrDraw = AddComponent<PNTDXModelDraw>();
-		m_ptrDraw->SetMultiMeshResource(L"Player_NinjaCat");
+		m_ptrDraw->SetMultiMeshResource(L"Ninjaneko_wait");
 		m_ptrDraw->AddAnimation(L"Ninjaneko_wait", 0, 30, true);
 		m_ptrDraw->ChangeCurrentAnimation(L"Ninjaneko_wait");
 
@@ -184,7 +209,13 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0 || key.m_bPressedKeyTbl['E'];
+		bool isPadY = (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0;
+		if (GetCanSilentKill())
+		{
+			isPadY = false;
+		}
+
+		return isPadY || key.m_bPressedKeyTbl['E'];
 	}
 
 	// 選んでいるアイテムを使う
@@ -271,7 +302,6 @@ namespace basecross {
 
 
 	// 敵がチュールに夢中か
-	// (いまは「チュールの場所に着いて食べている間」だけ。Enemy側にチュール状態を返す関数ができたら、ここだけ差し替える)
 	bool Player::GetIsEnemyDistracted(const std::shared_ptr<Enemy>& enemy) const
 	{
 		return enemy->GetChuru();
@@ -325,10 +355,10 @@ namespace basecross {
 		auto pad = app->GetInputDevice().GetControlerVec()[0];
 		auto key = app->GetInputDevice().GetKeyState();
 
-		return (pad.wPressedButtons & XINPUT_GAMEPAD_A) != 0 || key.m_bPressedKeyTbl['F'];
+		return (pad.wPressedButtons & XINPUT_GAMEPAD_Y) != 0 || key.m_bPressedKeyTbl['F'];
 	}
 
-	// 敵の後ろにキュウリを置く(置けたらtrue)
+	// 敵の後ろにキュウリを置く
 	bool Player::PlaceCucumber(const std::shared_ptr<Enemy>& enemy)
 	{
 		const Vec3 cucumberScale(0.5f, 0.5f, 0.5f);
@@ -367,6 +397,14 @@ namespace basecross {
 		auto cucumber = GetStage()->AddGameObject<Cucumber>(cucumberScale, Vec3(0.0f, yaw, 0.0f), pos);
 		m_cucumber = cucumber;
 		return true;
+	}
+
+	// 指定した番号のステージファイルがあるか
+	bool Player::GetIsStageFileExist(int stageNumber)
+	{
+		auto path = App::GetApp()->GetDataDirWString() + L"Stages\\stage_" + to_wstring(stageNumber) + L".stg";
+		ifstream ifs(path, std::ios::binary);
+		return !ifs.fail();
 	}
 
 	//入力された移動操作のベクトルを返す関数

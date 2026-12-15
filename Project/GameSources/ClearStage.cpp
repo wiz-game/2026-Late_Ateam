@@ -61,7 +61,7 @@ namespace basecross {
 		//auto Score = Player::DrawStrings();
 
 		auto  menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f));
+		menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f),Vec2(0.0f, -100.0f));
 		menu->InitializeMenu();
 	}
 
