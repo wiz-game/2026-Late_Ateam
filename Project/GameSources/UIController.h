@@ -23,6 +23,7 @@ namespace basecross {
 		wstring EventName;
 
 		Vec2 Scale;
+		Vec2 StartPos;
 		Vec2 Position;
 
 		weak_ptr<AnimUI> UI;
@@ -46,6 +47,8 @@ namespace basecross {
 
 	class MenuSelector : public GameObject
 	{
+		bool m_inputEnabled = false;
+		bool m_isDecided = false;
 	private:
 		static const Vec2 FRAME_OFFSET;
 
@@ -56,7 +59,7 @@ namespace basecross {
 
 		shared_ptr<InputManager> m_input;
 		weak_ptr<StaticUI> m_selectFrame;
-
+		std::wstring m_decisionEvent;
 		int m_selectIndex = 0;
 
 	public:
@@ -72,13 +75,24 @@ namespace basecross {
 			const wstring& texture,
 			const wstring& evventName,
 			const Vec2& scale,
+			const Vec2& StartPos,
 			const Vec2& position
 		);
 
 		void InitializeMenu();
+		void SetInputEnabled(bool enble);
+		void ClearDecisionFlag();
+		void PlaySlideIn();
+		void RefreshSelection();
+
+		bool IsAnimationFinisehed() const;
+		bool IsDecided() const;
+
+		const std::wstring& GetDecidedEventName() const;
 
 	private:
 		void UpdateSelection();
+		void StartSlideIn();
 	};
 
 }

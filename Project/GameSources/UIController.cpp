@@ -44,20 +44,17 @@ namespace basecross {
 
 	void MenuSelector::AddButton(
 		const wstring& texture,const wstring& evventName, 
-		const Vec2& scale, const Vec2& position)
+		const Vec2& scale, const Vec2& StartPos,const Vec2& position)
 	{
 		MenuButtion data;
 
 		data.TextureKey = texture;
 		data.EventName = evventName;
 		data.Scale = scale;
+		data.StartPos = StartPos;
 		data.Position = position;
 
-		const float startY = -100.0f;
-		const float offsetY = 150.0f;
-
-		float y = startY - static_cast<float>(m_buttons.size()) * offsetY;
-		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, scale, position);
+		auto ui = GetStage()->AddGameObject<AnimUI>(texture, true, scale, StartPos);
 	
 		data.UI = ui;
 
@@ -79,8 +76,39 @@ namespace basecross {
 		UpdateSelection();
 	}
 
+	void MenuSelector::PlaySlideIn()
+	{
+		StartSlideIn();
+	}
+
+	void MenuSelector::RefreshSelection()
+	{
+		UpdateSelection();
+	}
+
+
+	void MenuSelector::SetInputEnabled(bool enable)
+	{
+		m_inputEnabled = enable;
+	}
+
+	bool MenuSelector::IsDecided() const
+	{
+		return m_isDecided;
+	}
+
+	const std::wstring& MenuSelector::GetDecidedEventName() const
+	{
+		return m_decisionEvent;
+	}
+
 	void MenuSelector::OnUpdate()
 	{
+		if (!m_inputEnabled)
+		{
+			return;
+		}
+
 		if (m_buttons.empty())
 		{
 			return;
@@ -109,16 +137,49 @@ namespace basecross {
 
 		if (m_input->Chack(MenuInput::Decision))
 		{
-			auto scene = App::GetApp()->GetScene<Scene>();
 
-			PostEvent(
-				0.0f,
-				GetThis<ObjectInterface>(),
-				scene,
-				m_buttons[m_selectIndex].EventName
+			m_decisionEvent = m_buttons[m_selectIndex].EventName;
+			m_isDecided = true;
+			m_inputEnabled = false;
+
+			auto scene = App::GetApp()->GetScene<Scene>();
+		}
+	}
+
+	bool MenuSelector::IsAnimationFinisehed() const
+	{
+		for (auto& button : m_buttons)
+		{
+			auto ui = button.UI.lock();
+			if (!ui)
+			{
+				continue;
+			}
+			if (ui->IsMoving())
+			{
+				return false;
+			}
+		}
+		return true;
+	}
+
+	void MenuSelector::StartSlideIn()
+	{
+		for (auto& button : m_buttons)
+		{
+			auto ui = button.UI.lock();
+
+			if (!ui)
+			{
+				continue;
+			}
+
+			ui->SetTargetPosition(
+				button.Position
 			);
 		}
 	}
+
 
 	const Vec2 MenuSelector::FRAME_OFFSET = Vec2(-0.0f, -0.0f);
 
@@ -140,11 +201,11 @@ namespace basecross {
 		}
 
 		auto frame = m_selectFrame.lock();
-		frame->SetDrawLayer(1);
 		if (!frame)	
 		{
 			return;
 		}
+		frame->SetDrawLayer(1);
 
 		auto target = m_buttons[m_selectIndex].UI.lock();
 
@@ -161,6 +222,8 @@ namespace basecross {
 		for (size_t i = 0; i < m_buttons.size(); ++i)
 		{
 			auto button = m_buttons[i].UI.lock();
+
+
 			if (!button)
 			{
 				continue;
@@ -170,6 +233,12 @@ namespace basecross {
 				i == static_cast<size_t>(m_selectIndex)
 			);
 		}
+	}
+
+	void MenuSelector::ClearDecisionFlag()
+	{
+		m_isDecided = false;
+		m_decisionEvent.clear();
 	}
 }
 //end basecross
