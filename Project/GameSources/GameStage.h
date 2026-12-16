@@ -44,6 +44,8 @@ namespace basecross {
 		virtual void OnUpdate2() override;
 		virtual void OnDraw()override; //描画
 
+		void CreateSprite();
+		void UpdateSprite();
 		void TopActionCamera();
 
 		// 動かない物のJoltボディを、いまのステージ上のオブジェクトから作り直す
