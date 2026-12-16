@@ -81,10 +81,7 @@ namespace basecross {
 			SoundManager::Instance().StopBGM();
 			SoundManager::Instance().PlayBGM(L"BGM_GameStage_01");
 			CreateViewLight();
-			AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(300.0f, 165.0f), Vec2(500.0f, -300.0f));
-			AddGameObject<StaticUI>(L"MissionListFraem", true, Vec2(250.0f, 50.0f), Vec2(-460.0f, 300.0f));
-			m_yButtonUI = AddGameObject<AnimUI>(L"YButtanGuide", true, Vec2(150.0f, 40.0f), Vec2(500.0f, -175.0f));
-			m_yButtonUI->SetGuideState(false);
+			CreateSprite();
 	//----<Editor>------------------------------------------------------------------------------
 			CreatePlayer();			// プレイヤーの作成	
 			auto mgr = AddGameObject<WayPointManager>();
@@ -105,8 +102,39 @@ namespace basecross {
 		// アプリケーションオブジェクトを取得
 		auto& app = App::GetApp();
 
+		UpdateSprite();
 		TopActionCamera();
 
+	}
+
+	void GameStage::OnUpdate2()
+	{
+		m_jphManger.Update(1.0f / 60.0f);
+
+	}
+
+	void GameStage::OnDraw()
+	{
+	}
+
+	//スプライト用の生成関数
+	void GameStage::CreateSprite()
+	{
+		m_yButtonUI = AddGameObject<AnimUI>(L"YButtanGuide", true, Vec2(90.0f, 25.5f), Vec2(550.0f, 355.0f));
+		m_yButtonUI->SetGuideState(false);
+		AddGameObject<AnimUI>(L"GetCoin", true, Vec2(100.0f, 30.0f), Vec2(-480.0f, 310.0f));
+		AddGameObject<AnimUI>(L"Escape", true, Vec2(100.0f, 30.0f), Vec2(-480.0f, 240.0f));
+
+		AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(175.0f, 100.0f), Vec2(548.0f, 278.0f));
+
+		AddGameObject<StaticUI>(L"MissionListFraem", true, Vec2(250.0f, 50.0f), Vec2(-500.0f, 300.0f));
+		AddGameObject<StaticUI>(L"MissionListFraem", true, Vec2(250.0f, 50.0f), Vec2(-500.0f, 230.0f));
+
+	}
+
+	// 何かしらのアニメーションをさせるスプライト用の参照
+	void GameStage::UpdateSprite()
+	{
 		auto player = m_player.lock();
 
 		if (!player)
@@ -120,17 +148,6 @@ namespace basecross {
 			m_yButtonUI->SetGuideState(canSilentKill);
 		}
 	}
-
-	void GameStage::OnUpdate2()
-	{
-		m_jphManger.Update(1.0f / 60.0f);
-
-	}
-
-	void GameStage::OnDraw()
-	{
-	}
-
 //----------------------------<アクションカメラ関係>----------------------------------------------
 
 	void GameStage::TopActionCamera()
