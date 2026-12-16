@@ -142,13 +142,13 @@ namespace basecross {
 	void Player::InitDrawComp()
 	{
 		m_ptrDraw = AddComponent<PNTDXModelDraw>();
-		m_ptrDraw->SetMultiMeshResource(L"Ninjaneko_wait");
-		m_ptrDraw->AddAnimation(L"Ninjaneko_wait", 0, 30, true);
-		m_ptrDraw->ChangeCurrentAnimation(L"Ninjaneko_wait");
+		m_ptrDraw->SetMultiMeshResource(L"Ninjaneko_Anime");
+		m_ptrDraw->AddAnimation(L"Ninjaneko_Anime", 0, 30, true);
+		m_ptrDraw->ChangeCurrentAnimation(L"Ninjaneko_Anime");
 
 		// ‰e•t‚¯
 		auto shadowComp = AddComponent<Shadowmap>();
-		shadowComp->SetMultiMeshResource(L"Player_NinjaCat");
+		shadowComp->SetMultiMeshResource(L"Ninjaneko_Anime");
 
 		Mat4x4 span, mT, mR;
 		span.scale(Vec3(0.5f));
