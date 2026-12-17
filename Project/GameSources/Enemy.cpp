@@ -10,12 +10,14 @@
 namespace basecross {
 	void Enemy::InitDrawComp()
 	{
-		auto ptrDraw = AddComponent<PNTDXModelDraw>();
-		ptrDraw->SetMultiMeshResource(L"SamuraiNako_model");
+		m_ptrDraw = AddComponent<PNTDXModelDraw>();
+		m_ptrDraw->SetMultiMeshResource(L"SamuraiNeko_Anime");
+		m_ptrDraw->AddAnimation(L"SamuraiNeko_Anime", 0, 33, true);
+		m_ptrDraw->ChangeCurrentAnimation(L"SamuraiNeko_Anime");
 
 		// 影付け
 		auto shadowComp = AddComponent<Shadowmap>();
-		shadowComp->SetMultiMeshResource(L"SamuraiNako_model");
+		shadowComp->SetMultiMeshResource(L"SamuraiNeko_Anime");
 
 		Mat4x4 span;
 		span.affineTransformation(
@@ -24,7 +26,7 @@ namespace basecross {
 			Vec3(0.0f, XM_PI, 0.0f),
 			Vec3(0.0f, -0.5f, 0.0f)
 		);
-		ptrDraw->SetMeshToTransformMatrix(span);
+		m_ptrDraw->SetMeshToTransformMatrix(span);
 		shadowComp->SetMeshToTransformMatrix(span);        // 影にも同じ補正
 	}
 
@@ -81,6 +83,8 @@ namespace basecross {
 
 		//最新座標をm_posに反映する
 		m_pos = m_transComp->GetPosition();
+
+		m_ptrDraw->UpdateAnimation(App::GetApp()->GetElapsedTime());
 
 		//地面にいるかどうかの判定
 		if ((m_velocityY <= 0.0f) && (m_pos.y - m_prevY > 0.00001f))
