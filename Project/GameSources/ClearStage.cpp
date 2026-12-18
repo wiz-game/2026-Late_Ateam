@@ -46,12 +46,21 @@ namespace basecross {
 		auto& app = App::GetApp();
 		auto scene = app->GetScene<Scene>();
 
-		auto pad = app->GetInputDevice().GetControlerVec()[0];
-
-
-		if (pad.wPressedButtons & XINPUT_GAMEPAD_A || App::GetApp()->GetInputDevice().GetKeyState().m_bPressedKeyTbl[VK_SPACE])
+		if (m_sceneChanging || !m_menu)
 		{
-			PostEvent(0.0f, GetThis<ClearStage>(), scene, L"ToTitleStage");
+			return;
+		}
+
+		if (m_menu->IsDecided())
+		{
+			m_sceneChanging = true;
+
+			PostEvent(
+				0.0f,
+				GetThis<ObjectInterface>(),
+				scene,
+				m_menu->GetDecidedEventName()
+			);
 		}
 
 	}
@@ -60,9 +69,10 @@ namespace basecross {
 		AddGameObject<StaticUI>(L"MissionSuccess", true, Vec2(800.0f, 350.0f), Vec2(0.0f, 200.0f));
 		//auto Score = Player::DrawStrings();
 
-		auto  menu = AddGameObject<MenuSelector>();
-		menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f),Vec2(0.0f, -100.0f));
-		menu->InitializeMenu();
+		m_menu = AddGameObject<MenuSelector>();
+		m_menu->AddButton(L"ToTitle", L"ToTitleStage", Vec2(150.0f, 45.0f), Vec2(0.0f, -100.0f),Vec2(0.0f, -100.0f));
+		m_menu->InitializeMenu();
+		m_menu->SetInputEnabled(true);
 	}
 
 }

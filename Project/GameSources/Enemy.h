@@ -13,6 +13,7 @@ namespace basecross {
 	{
 		std::shared_ptr<Transform> m_transComp; // トランスフォームはよく使うのでメンバにしておく
 		std::shared_ptr<PNTStaticDraw> m_drawComp; // ドローコンポーネント
+		std::shared_ptr<PNTDXModelDraw> m_ptrDraw; // ドローコンポーネント
 		std::shared_ptr<CollisionObb> m_collComp; // 衝突判定用のコンポーネント
 		std::weak_ptr<Player> m_player;	//Player
 		std::weak_ptr<WayPointManager> m_wpManager;	//WayPointManager

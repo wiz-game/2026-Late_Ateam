@@ -40,7 +40,7 @@ namespace basecross {
 	{
 		// プレイヤーの作成
 		auto player = AddGameObject<Player>();
-
+		m_player = player;
 		// カメラをプレイヤーに紐づけ
 		m_camera->SetTargetObject(player);
 
@@ -81,9 +81,7 @@ namespace basecross {
 			SoundManager::Instance().StopBGM();
 			SoundManager::Instance().PlayBGM(L"BGM_GameStage_01");
 			CreateViewLight();
-			AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(300.0f, 150.0f), Vec2(500.0f, -300.0f));
-			AddGameObject<AnimUI>(L"MissionListFraem", true, Vec2(150.0f, 40.0f), Vec2(-460.0f, 300.0f));
-
+			CreateSprite();
 	//----<Editor>------------------------------------------------------------------------------
 			CreatePlayer();			// プレイヤーの作成	
 			auto mgr = AddGameObject<WayPointManager>();
@@ -104,7 +102,9 @@ namespace basecross {
 		// アプリケーションオブジェクトを取得
 		auto& app = App::GetApp();
 
+		UpdateSprite();
 		TopActionCamera();
+
 	}
 
 	void GameStage::OnUpdate2()
@@ -117,6 +117,37 @@ namespace basecross {
 	{
 	}
 
+	//スプライト用の生成関数
+	void GameStage::CreateSprite()
+	{
+		m_yButtonUI = AddGameObject<AnimUI>(L"YButtanGuide", true, Vec2(90.0f, 25.5f), Vec2(550.0f, 355.0f));
+		m_yButtonUI->SetGuideState(false);
+		AddGameObject<AnimUI>(L"GetCoin", true, Vec2(100.0f, 30.0f), Vec2(-480.0f, 310.0f));
+		AddGameObject<AnimUI>(L"Escape", true, Vec2(100.0f, 30.0f), Vec2(-480.0f, 240.0f));
+
+		AddGameObject<StaticUI>(L"ButtanGuide", true, Vec2(175.0f, 100.0f), Vec2(548.0f, 278.0f));
+
+		AddGameObject<StaticUI>(L"MissionListFraem", true, Vec2(250.0f, 50.0f), Vec2(-500.0f, 300.0f));
+		AddGameObject<StaticUI>(L"MissionListFraem", true, Vec2(250.0f, 50.0f), Vec2(-500.0f, 230.0f));
+
+	}
+
+	// 何かしらのアニメーションをさせるスプライト用の参照
+	void GameStage::UpdateSprite()
+	{
+		auto player = m_player.lock();
+
+		if (!player)
+		{
+			return;
+		}
+		bool canSilentKill = player->GetCanSilentKill();
+
+		if (m_yButtonUI)
+		{
+			m_yButtonUI->SetGuideState(canSilentKill);
+		}
+	}
 //----------------------------<アクションカメラ関係>----------------------------------------------
 
 	void GameStage::TopActionCamera()
